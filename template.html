@@ -26,3 +26,21 @@ function show(t){selected=t;let r=B().rows.find(x=>x.t===t);if(!r)return;let d=$
 function downloadCSV(){let a=rows();let csv='\ufeff'+['ticker,name,rank,score,BIL_gap,SPY_gap,change4w,rank_change4w,state,kind,up4,up13,up26,up52,down4,down13,down26,down52,f3,f6'].concat(a.map(r=>[r.t,r.name,r.rank,r.score,r.gap,r.spy,r.change,r.rankchange,r.state,r.kind,...r.up,...r.down,r.f3,r.f6].join(','))).join('\n');let url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));let link=document.createElement('a');link.href=url;link.download=`momentum_${D.demo?'DEMO_':''}${market}_${board}_${M().date}.csv`;link.click();URL.revokeObjectURL(url)}
 function render(){updateHeader();nav();kpis();renderMain();$('detail').hidden=true;selected=null}render();
 </script></body></html>
+<script>
+(function(){
+  const issueStyle='text-align:left;white-space:normal;min-width:250px;max-width:360px;color:#405369;font-size:11px;line-height:1.45';
+  function decorate(){
+    const main=$('main'), table=main&&main.querySelector('table');
+    if(table){
+      const h=table.querySelector('thead tr');
+      if(h&&!h.querySelector('.issue-head')){const th=document.createElement('th');th.className='issue-head';th.textContent='이슈';h.appendChild(th)}
+      const data=rows(), trs=[...table.querySelectorAll('tbody tr')];
+      trs.forEach((tr,i)=>{if(tr.dataset.issueDone||!data[i])return;const td=document.createElement('td');td.className='issue';td.style.cssText=issueStyle;td.textContent=data[i].issue.text;td.title=data[i].issue.summary;tr.appendChild(td);tr.dataset.issueDone='1'});
+    }
+  }
+  const oldShow=show;
+  show=function(t){oldShow(t);const r=B().rows.find(x=>x.t===t),d=$('detail');if(!r||!d)return;const old=d.querySelector('.issue-detail');if(old)old.remove();const links=r.issue.articles.length?r.issue.articles.map(a=>`<li><a href="${a.url}" target="_blank" rel="noopener">${a.title}</a></li>`).join(''):'<li>연결된 주요 기사 없음</li>';d.insertAdjacentHTML('beforeend',`<section class="issue-detail" style="margin-top:18px;padding:14px;background:#f7f9fb;border:1px solid #e2e7ee;border-radius:8px"><h3>산업 이슈 핵심 정리</h3><p>${r.issue.summary}</p><ul style="line-height:1.8;margin:8px 0 0;padding-left:20px">${links}</ul></section>`) };
+  new MutationObserver(()=>decorate()).observe($('main'),{childList:true,subtree:true});
+  decorate();
+})();
+</script>

@@ -5,6 +5,28 @@ import pandas as pd
 BASE=Path(__file__).resolve().parent
 META=pd.read_csv(BASE/'universe.csv').set_index('ticker').to_dict('index')
 META_KR=pd.read_csv(BASE/'universe_kr.csv').set_index('ticker').to_dict('index')
+
+ISSUES=[
+    (('사이버보안','보안','CIBR','HACK','BUG'), 'AI 공격 고도화 · 클라우드 보안 지출 확대 · 공급망 리스크 증가', 'AI 공격과 취약점 증가, 방어 투자 확대가 기사에 반복적으로 언급됨', [
+        ('AI 공격 확산과 방어 투자 확대 — Reuters','https://www.investing.com/news/stock-market-news/ai-sharpens-catandmouse-hacking-battle-as-companies-strengthen-defences-5002290'),
+        ('AI 시스템 공격 급증 — 한국경제','https://www.hankyung.com/article/202612048685H'),
+        ('양자내성암호 전환과 클라우드 수혜 — 매일경제','https://stock.mk.co.kr/news/view/1212244')]),
+    (('반도체','SOXX','SMH','시스템반도체'), 'AI 데이터센터 수요 확대 · 공급망·수출 규제 변수 · 핵심기술 보호 강화', 'AI용 메모리·반도체 수요와 수출·기술보호 정책이 동시에 보도됨', [
+        ('AI 수요에 따른 고성능 한국 D램 공급 — 매일경제','https://www.mk.co.kr/news/business/12187432'),
+        ('반도체·배터리 핵심기술의 AI 활용과 유출 기준 — 한국경제','https://www.hankyung.com/article/202610227621i')]),
+    (('2차전지','배터리','전기차','ESS'), 'ESS 수요 확대 · 유럽 정책 변수 · 중국 공급망 경쟁', 'ESS 공급계약과 유럽 정책·공급망 변수가 함께 보도됨', [
+        ('AI가 바꾸는 ESS 산업 — 한국경제 리서치','https://consensus.hankyung.com/analysis/downpdf?report_idx=654418#page=1'),
+        ('유럽 2차전지 정책과 공급망 — 한국경제 리서치','https://www.hankyung.com/koreamarket/consensus/pdf/2026-05-a9e4e727bfd22056e17c330409420ba7#page=3')]),
+    (('클라우드','소프트웨어','WCLD','IGV','CLOU'), 'AI·클라우드 투자 확대 · 공공 클라우드 규제 정비 · 보안 요구 증가', '공공 클라우드 인증 절차와 AI·보안 플랫폼 협력이 기사에 언급됨', [
+        ('공공 클라우드 인증 제도와 소버린 AI — 한국경제','https://www.hankyung.com/article/2026020164411'),
+        ('삼성SDS의 AI·클라우드·보안 협력 — 한국경제','https://www.hankyung.com/article/202604230633i')])
+]
+def issue_info(meta):
+    hay=' '.join(str(meta.get(k,'')) for k in ('name','sector','ticker')).lower()
+    for terms,text,summary,articles in ISSUES:
+        if any(term.lower() in hay for term in terms):
+            return {'text':text,'summary':summary,'articles':[{'title':t,'url':u} for t,u in articles]}
+    return {'text':'기사 근거 이슈 확인 필요','summary':'현재 연결된 주요 기사 없음','articles':[]}
 MS=[3,6,9,12]
 
 def at(p,d):
@@ -92,7 +114,7 @@ def analyze(p,tickers):
         else: state='중립'; kind='중립'; text='상·하위권 및 신규 주도 후보 기준 미충족.'
         if cur==1 and (f6[i]>hold or g6<=0): text+=' 6개월 횡보 시 유지 조건 이탈 가능.'
         text+=f' 4주 점수 변화 {change:+.2f}점(신규 가격 {contrib[0]:+.2f}, 만료 {contrib[1]:+.2f}, 비교집단 {contrib[2]:+.2f}).'
-        rows.append(dict(t=t,**META[t],rank=int(r[i]),score=float(s[i]),gap=float(gap),spy=float(s[i]-s[n]),change=float(change),change13=float(change13),rankchange=improve,returns=[float(one[t]),float(week[t]),float(month[t]),*a[i].tolist()],excess=(a[i]-a[n+1]).tolist(),segment=[float(O),float(M),float(R)],f3=int(f3[i]),f6=int(f6[i]),g3=float(g3),g6=float(g6),state=state,kind=kind,pattern=pattern,scope=scope,action=action,warnings=warnings,streak=streak,side=int(cur),up=up,down=down,history=arr[-52:,i].tolist(),scores=[float(h[1][i]) for h in hist[-52:]],cashhistory=[float(h[1][n+1]) for h in hist[-52:]],rankhistory=[int(h[2][i]) for h in hist[-52:]],contrib=contrib.tolist(),description=text))
+        rows.append(dict(t=t,**META[t],rank=int(r[i]),score=float(s[i]),gap=float(gap),spy=float(s[i]-s[n]),change=float(change),change13=float(change13),rankchange=improve,returns=[float(one[t]),float(week[t]),float(month[t]),*a[i].tolist()],excess=(a[i]-a[n+1]).tolist(),segment=[float(O),float(M),float(R)],f3=int(f3[i]),f6=int(f6[i]),g3=float(g3),g6=float(g6),state=state,kind=kind,pattern=pattern,scope=scope,action=action,warnings=warnings,streak=streak,side=int(cur),up=up,down=down,history=arr[-52:,i].tolist(),scores=[float(h[1][i]) for h in hist[-52:]],cashhistory=[float(h[1][n+1]) for h in hist[-52:]],rankhistory=[int(h[2][i]) for h in hist[-52:]],contrib=contrib.tolist(),description=text,issue=issue_info(META[t])))
     return dict(rows=rows,spy=float(s[n]),bil=float(s[n+1]),n=n,entry=en,hold=hold,dates=[str(x.date()) for x in ds[-52:]],breadth=[float((h[1][:n]>h[1][n+1]).mean()*100) for h in hist[-52:]])
 
 def make_demo(tickers):
