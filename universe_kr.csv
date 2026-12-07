@@ -1,0 +1,22 @@
+ticker,name,sector,group
+102110.KS,TIGER 200,한국 대형주,sector
+229200.KS,KODEX 코스닥150,한국 중형주,sector
+232080.KS,TIGER 코스닥150,한국 중형주,sector
+091160.KS,KODEX 반도체,반도체,theme
+091170.KS,KODEX 은행,금융,theme
+117700.KS,KODEX 건설,산업재,theme
+140700.KS,KODEX 보험,금융,theme
+117460.KS,KODEX 에너지화학,에너지·화학,theme
+244580.KS,KODEX 바이오,헬스케어,theme
+139280.KS,TIGER 경기방어,필수소비재,theme
+139270.KS,TIGER 경기소비재,경기소비재,theme
+139290.KS,TIGER 200 IT,정보기술,theme
+266370.KS,KODEX IT,정보기술,theme
+091180.KS,KODEX 자동차,경기소비재,theme
+117680.KS,KODEX 철강,소재,theme
+140710.KS,KODEX 운송,산업재,theme
+305720.KS,KODEX 2차전지산업,2차전지,global
+364960.KS,TIGER BBIG,복합 테마,global
+395160.KS,KODEX Fn시스템반도체,반도체,theme
+381180.KS,TIGER 미국필라델피아반도체나스닥,반도체,global
+371160.KS,TIGER 차이나전기차SOLACTIVE,글로벌 테마,global

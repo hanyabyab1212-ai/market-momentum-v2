@@ -4,6 +4,7 @@ import numpy as np
 import pandas as pd
 BASE=Path(__file__).resolve().parent
 META=pd.read_csv(BASE/'universe.csv').set_index('ticker').to_dict('index')
+META_KR=pd.read_csv(BASE/'universe_kr.csv').set_index('ticker').to_dict('index')
 MS=[3,6,9,12]
 
 def at(p,d):
@@ -98,15 +99,17 @@ def make_demo(tickers):
     rng=np.random.default_rng(2026); dates=pd.bdate_range(end='2026-12-04',periods=850); n=len(tickers); market=rng.normal(.00025,.008,len(dates)); x=rng.normal(0,.009,(len(dates),n))+market[:,None]*.65+rng.uniform(-.0007,.001,n)
     x[-75:,:]+=rng.uniform(-.0016,.0016,n); x[-20:,:]+=rng.uniform(-.001,.001,n); p=pd.DataFrame(100*np.exp(x.cumsum(axis=0)),index=dates,columns=tickers); p['SPY']=100*np.exp(market.cumsum()); p['BIL']=100*np.exp(np.arange(len(dates))*.00014); return p
 
-def main():
-    ap=argparse.ArgumentParser(); ap.add_argument('--demo',action='store_true'); ap.add_argument('--csv',help='총수익 조정 가격 CSV, 날짜 열 Date'); ap.add_argument('--out'); args=ap.parse_args(); ticks=list(META); allcols=ticks+['SPY','BIL']; excluded=[]
+def build_market(meta, rawcols, source_label, args, timezone):
+    global META
+    META=meta; ticks=list(meta); allcols=ticks+['SPY','BIL']; excluded=[]
     if args.demo: p=make_demo(ticks)
     elif args.csv: p=pd.read_csv(args.csv,index_col='Date',parse_dates=True).sort_index(); p=p.reindex(columns=allcols)
     else:
         import yfinance as yf
         from datetime import datetime,time
         from zoneinfo import ZoneInfo
-        now=datetime.now(ZoneInfo('America/New_York')); raw=yf.download(allcols,period='3y',auto_adjust=True,progress=False,threads=True); p=raw['Close'].reindex(columns=allcols).sort_index()
+        now=datetime.now(ZoneInfo(timezone)); raw=yf.download(rawcols,period='3y',auto_adjust=True,progress=False,threads=True)
+        p=raw['Close'].reindex(columns=rawcols).rename(columns={rawcols[-2]:'SPY',rawcols[-1]:'BIL'}).reindex(columns=allcols).sort_index()
         if now.time()<time(16,30): p=p[p.index.date<now.date()]
         if len(p)==0 or (now.date()-p.index[-1].date()).days>4: raise ValueError('최신 거래일 가격 미확인: 갱신 중단')
     p=p.replace([np.inf,-np.inf],np.nan); p=p.where(p>0); p=p[~p.index.duplicated(keep='last')]; p=p.dropna(how='all');
@@ -124,6 +127,13 @@ def main():
         if p.index[0]>p.index[-1]-pd.DateOffset(months=24): raise ValueError('공통 가격 이력 부족')
     cohorts={'sector':[t for t in ticks if META[t]['group']=='sector'],'theme':[t for t in ticks if META[t]['group']=='theme'],'global':[t for t in ticks if META[t]['group']=='global']}
     if any(len(v)<3 for v in cohorts.values()): raise ValueError('비교 집단 부족')
-    data={'demo':args.demo,'date':str(p.index[-1].date()),'source':'가상 데이터' if args.demo else '사용자 제공 조정 가격 CSV' if args.csv else 'Yahoo Finance 조정종가','excluded':excluded,'boards':{k:analyze(p,v) for k,v in cohorts.items()}}
+    return {'demo':args.demo,'date':str(p.index[-1].date()),'source':source_label if not args.demo else '가상 데이터','excluded':excluded,'boards':{k:analyze(p,v) for k,v in cohorts.items()}}
+
+def main():
+    ap=argparse.ArgumentParser(); ap.add_argument('--demo',action='store_true'); ap.add_argument('--csv',help='총수익 조정 가격 CSV, 날짜 열 Date'); ap.add_argument('--out'); args=ap.parse_args()
+    us_ticks=list(META); kr_ticks=list(META_KR)
+    us=build_market(META,us_ticks+['SPY','BIL'],'Yahoo Finance 조정종가 · 미국 시장',args,'America/New_York')
+    kr=build_market(META_KR,kr_ticks+['069500.KS','153130.KS'],'Yahoo Finance 조정종가 · 한국 시장',args,'Asia/Seoul')
+    data={'demo':args.demo,'markets':{'us':us,'kr':kr}}
     out=Path(args.out) if args.out else BASE/('demo.html' if args.demo else 'docs/index.html'); out.parent.mkdir(parents=True,exist_ok=True); out.write_text((BASE/'template.html').read_text(encoding='utf-8').replace('__PAYLOAD__',json.dumps(data,ensure_ascii=False,allow_nan=False)),encoding='utf-8'); print(out)
 if __name__=='__main__': main()
