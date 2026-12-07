@@ -42,8 +42,28 @@ SECTOR_ISSUES={
  '글로벌 테마':('글로벌 수요·정책 지원','환율·무역정책 변수','https://www.reuters.com/world/')
 }
 NEWS_CACHE={}
+TRANSLATE_CACHE={}
 ALLOWED_NEWS=('reuters.com','ft.com','wsj.com','hankyung.com','mk.co.kr')
 NEWS_TERMS={'헬스케어':'healthcare biotech drug approval','산업재':'industrials infrastructure manufacturing','금융':'banks insurance interest rates','경기소비재':'consumer retail travel housing','필수소비재':'consumer staples food beverage','에너지':'oil gas energy','소재':'metals mining materials','부동산':'real estate data center','정보기술':'technology software cloud AI','커뮤니케이션':'telecom media advertising','유틸리티':'power grid utilities','반도체':'semiconductor memory chip','2차전지':'battery EV ESS','에너지·화학':'energy chemicals','복합 테마':'technology AI'}
+def translate_ko(text):
+    text=str(text or '').strip()
+    if not text or re.search(r'[가-힣]',text): return text
+    key=text[:1200]
+    if key in TRANSLATE_CACHE:return TRANSLATE_CACHE[key]
+    try:
+        url='https://translate.googleapis.com/translate_a/single?'+urllib.parse.urlencode({'client':'gtx','sl':'auto','tl':'ko','dt':'t','q':key})
+        req=urllib.request.Request(url,headers={'User-Agent':'market-momentum/2.0'})
+        data=json.loads(urllib.request.urlopen(req,timeout=4).read())
+        result=''.join(part[0] for part in data[0] if part and part[0]).strip()
+        if result:
+            TRANSLATE_CACHE[key]=result
+            return result
+    except Exception:
+        pass
+    # 자동 번역이 일시적으로 실패해도 영어 원문을 화면에 노출하지 않는다.
+    fallback='기사 원문 요약은 링크에서 확인하세요.'
+    TRANSLATE_CACHE[key]=fallback
+    return fallback
 def live_news(meta,direction):
     sector=str(meta.get('sector','')); name=str(meta.get('name',''))
     # Industry issues are shared by rows in the same sector; one RSS lookup per
@@ -66,7 +86,8 @@ def live_news(meta,direction):
             pub=item.findtext('pubDate') or ''
             desc=html.unescape(re.sub('<[^>]+>',' ',item.findtext('description') or ''))
             desc=re.sub(r'\s+',' ',desc).strip()
-            if title and link: articles.append({'title':title,'url':link,'published':pub,'summary':desc[:420]})
+            if title and link:
+                articles.append({'title':translate_ko(title),'url':link,'published':pub,'summary':translate_ko(desc[:420])})
             if len(articles)>=3: break
         if articles:
             text=' · '.join(re.sub(r'\s+',' ',a['title'])[:72] for a in articles[:2])
