@@ -128,7 +128,15 @@ def live_news(meta,direction):
             if len(articles)>=3: break
         if articles:
             text=' · '.join(re.sub(r'\s+',' ',a['title'])[:72] for a in articles[:2])
-            detail='\n\n'.join(f"{a['title']}\n{a['summary']}" for a in articles if a.get('summary'))
+            detail_parts=[]
+            for a in articles:
+                title_ko=a.get('title','').strip()
+                summary_ko=a.get('summary','').strip()
+                if title_ko:
+                    detail_parts.append(title_ko)
+                if summary_ko and summary_ko != title_ko:
+                    detail_parts.append(summary_ko)
+            detail='\n\n'.join(detail_parts)
             result={'text':text,'summary':detail or '기사 원문 요약이 제공되지 않았습니다. 기사 링크에서 원문을 확인하세요.','articles':articles}
             NEWS_CACHE[key]=result; return result
     except Exception:
