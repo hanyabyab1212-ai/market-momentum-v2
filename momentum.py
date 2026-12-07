@@ -117,6 +117,11 @@ def live_news(meta,direction):
             desc=re.sub(r'\s+',' ',desc).strip()
             if title and link:
                 title_ko=translate_ko(title)
+                # 번역에 실패한 영문 원문을 일반적인 안내 문구로 표시하면
+                # 모든 행에 같은 문장이 반복된다. 해당 기사는 제외하고,
+                # 아래의 한국어 산업 이슈 요약/공신력 링크로 폴백한다.
+                if title_ko==KO_FALLBACK:
+                    continue
                 summary_ko=translate_ko(desc[:420])
                 if summary_ko==KO_FALLBACK: summary_ko=title_ko
                 articles.append({'title':title_ko,'url':link,'published':pub,'summary':summary_ko})
