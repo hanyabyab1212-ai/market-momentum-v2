@@ -1,4 +1,5 @@
-import argparse, itertools, json, math, os
+import argparse, itertools, json, math, os, re, urllib.parse, urllib.request
+import xml.etree.ElementTree as ET
 from pathlib import Path
 import numpy as np
 import pandas as pd
@@ -40,8 +41,39 @@ SECTOR_ISSUES={
  '복합 테마':('AI·첨단산업 투자 확대','고평가·정책 변동성','https://www.gartner.com/en/newsroom/press-releases/2026-02-03-gartner-forecasts-worldwide-it-spending-to-grow-10-point-8-percent-in-2026-totaling-6-point-15-trillion-dollars'),
  '글로벌 테마':('글로벌 수요·정책 지원','환율·무역정책 변수','https://www.reuters.com/world/')
 }
+NEWS_CACHE={}
+ALLOWED_NEWS=('reuters.com','ft.com','wsj.com','hankyung.com','mk.co.kr')
+def live_news(meta,direction):
+    sector=str(meta.get('sector','')); name=str(meta.get('name',''))
+    key=(sector,name,'up' if direction>0 else 'down' if direction<0 else 'neutral')
+    if key in NEWS_CACHE:return NEWS_CACHE[key]
+    bias='demand OR investment OR growth OR sales' if direction>0 else 'cost OR risk OR decline OR slowdown' if direction<0 else 'policy OR demand OR cost'
+    query=f'"{name}" {bias} (Reuters OR "Financial Times" OR "Wall Street Journal" OR 한국경제 OR 매일경제)'
+    url='https://news.google.com/rss/search?'+urllib.parse.urlencode({'q':query,'hl':'en-US','gl':'US','ceid':'US:en'})
+    try:
+        req=urllib.request.Request(url,headers={'User-Agent':'market-momentum/2.0'})
+        root=ET.fromstring(urllib.request.urlopen(req,timeout=12).read())
+        articles=[]
+        for item in root.findall('./channel/item'):
+            source=item.find('source'); source_url=(source.get('url','') if source is not None else '').lower()
+            if not any(domain in source_url for domain in ALLOWED_NEWS): continue
+            title=(item.findtext('title') or '').rsplit(' - ',1)[0].strip()
+            link=item.findtext('link') or ''
+            pub=item.findtext('pubDate') or ''
+            if title and link: articles.append({'title':title,'url':link,'published':pub})
+            if len(articles)>=3: break
+        if articles:
+            text=' · '.join(re.sub(r'\s+',' ',a['title'])[:72] for a in articles[:2])
+            result={'text':text,'summary':'기사 제목과 게시 시각을 자동 수집해 표시합니다. 기사 원문에서 확인되지 않은 해석은 추가하지 않습니다.','articles':articles}
+            NEWS_CACHE[key]=result; return result
+    except Exception:
+        pass
+    NEWS_CACHE[key]=None
+    return None
 def issue_info(meta,direction=0):
     hay=' '.join(str(meta.get(k,'')) for k in ('name','sector','ticker')).lower()
+    dynamic=live_news(meta,direction)
+    if dynamic:return dynamic
     for terms,text,summary,articles in ISSUES:
         if any(term.lower() in hay for term in terms):
             return {'text':text,'summary':summary,'articles':[{'title':t,'url':u} for t,u in articles]}
