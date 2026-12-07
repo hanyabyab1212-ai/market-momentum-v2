@@ -43,11 +43,40 @@ SECTOR_ISSUES={
 }
 NEWS_CACHE={}
 TRANSLATE_CACHE={}
+KO_FALLBACK='기사 원문 요약은 링크에서 확인하세요.'
 ALLOWED_NEWS=('reuters.com','ft.com','wsj.com','hankyung.com','mk.co.kr')
 NEWS_TERMS={'헬스케어':'healthcare biotech drug approval','산업재':'industrials infrastructure manufacturing','금융':'banks insurance interest rates','경기소비재':'consumer retail travel housing','필수소비재':'consumer staples food beverage','에너지':'oil gas energy','소재':'metals mining materials','부동산':'real estate data center','정보기술':'technology software cloud AI','커뮤니케이션':'telecom media advertising','유틸리티':'power grid utilities','반도체':'semiconductor memory chip','2차전지':'battery EV ESS','에너지·화학':'energy chemicals','복합 테마':'technology AI'}
+KO_ARTICLE_TITLES={
+    "Microsoft's cloud growth, cash flow offer respite from AI spending fears":'마이크로소프트 클라우드 성장·현금흐름이 AI 지출 우려를 완화',
+    'Microsoft reveals Azure cloud sales in financial reporting shift':'마이크로소프트, 재무보고 변경으로 애저 클라우드 매출 공개',
+    "Europe's established tech firms emerge as unexpected AI winners":'유럽 기존 기술기업들이 예상 밖 AI 수혜주로 부상',
+    'Weight-loss drug developers line up to tap lucrative market as competition heats up':'비만 치료제 개발사들, 경쟁 심화 속 수익성 높은 시장 진입 경쟁',
+    'GSK enters lung cancer drug market with early FDA nod for Jideytro':'GSK, 초기 FDA 승인으로 폐암 치료제 시장 진입',
+    "AstraZeneca's blood pressure drug wins U.S. approval":'아스트라제네카 혈압약, 미국 승인 획득',
+    'Big Manufacturers Find New Demand in Equipping AI Data Centers':'대형 제조업체들, AI 데이터센터 장비에서 새로운 수요 확인',
+    'The unlikely corporate winners of AI':'예상 밖 AI 수혜 기업들',
+    'America Is in the Middle of a Stealth Manufacturing Boom':'미국 제조업, 조용한 호황 국면',
+    'Aroundtown says Berlin landlord expropriation push risks chilling investment':'Aroundtown, 베를린 임대인 수용 추진이 투자 위축을 초래할 수 있다고 경고',
+    'Retail Sales Fell Last Month':'지난달 소매판매 감소',
+    'US consumer prices increase marginally, but inflation pressures persist':'미국 소비자물가 소폭 상승, 인플레이션 압력 지속',
+    'Biotech experts want FDA drug reviews based on science, not politics':'바이오 전문가들, FDA 의약품 심사는 정치가 아닌 과학에 근거해야 한다고 요구',
+    "US FDA approves Vera's kidney disease drug":'미 FDA, 베라의 신장질환 치료제 승인',
+    'AI data center projects boost US warehouse demand and rents, real estate company JLL says':'JLL, AI 데이터센터 프로젝트가 미국 창고 수요와 임대료를 높인다고 분석',
+    "Trump's midterm drubbing demonstrates the power of data center opponents":'트럼프 중간선거 타격, 데이터센터 반대 세력의 영향력 보여줘',
+    'The Once-Obscure Corner of Commercial Real Estate Now Riding the AI Boom':'상업용 부동산의 한 비주류 영역, AI 호황의 수혜 부상',
+    'Infineon upbeat on AI chips but cautious on automotive, industrials':'인피니언, AI 칩에는 낙관적이나 자동차·산업 부문에는 신중',
+    "China's DeepSeek sets limits on open-source models as global AI safety fears mount":'중국 딥시크, 글로벌 AI 안전 우려 속 오픈소스 모델 제한',
+    'Government websites go dark after AI-discovered flaw sparks security scramble':'AI가 발견한 결함으로 정부 웹사이트 마비, 보안 대응 확산',
+    'Exclusive | AI Just Found a Bug That Puts up to 70% of the World’s Websites at Risk':'AI가 전 세계 웹사이트 최대 70%를 위험에 빠뜨릴 수 있는 버그 발견',
+    'AI Drives Record Growth in Information Technology':'AI가 정보기술 산업의 기록적 성장을 견인',
+    'A warning to critical minerals buyers: avoid butter mountains, aluminium floods':'핵심광물 구매자 경고: 공급과잉과 알루미늄 홍수를 피해야',
+    "Trump's critical minerals pricing plan faces skeptical G7, divided industry":'트럼프 핵심광물 가격정책, 회의적인 G7과 분열된 업계에 직면',
+    'China-backed copper mine threatens Pakistan shutdown over security risk':'중국 지원 구리광산, 보안 위험으로 파키스탄 가동 중단 위협',
+}
 def translate_ko(text):
     text=str(text or '').strip()
     if not text or re.search(r'[가-힣]',text): return text
+    if text in KO_ARTICLE_TITLES:return KO_ARTICLE_TITLES[text]
     key=text[:1200]
     if key in TRANSLATE_CACHE:return TRANSLATE_CACHE[key]
     try:
@@ -61,7 +90,7 @@ def translate_ko(text):
     except Exception:
         pass
     # 자동 번역이 일시적으로 실패해도 영어 원문을 화면에 노출하지 않는다.
-    fallback='기사 원문 요약은 링크에서 확인하세요.'
+    fallback=KO_FALLBACK
     TRANSLATE_CACHE[key]=fallback
     return fallback
 def live_news(meta,direction):
@@ -87,7 +116,10 @@ def live_news(meta,direction):
             desc=html.unescape(re.sub('<[^>]+>',' ',item.findtext('description') or ''))
             desc=re.sub(r'\s+',' ',desc).strip()
             if title and link:
-                articles.append({'title':translate_ko(title),'url':link,'published':pub,'summary':translate_ko(desc[:420])})
+                title_ko=translate_ko(title)
+                summary_ko=translate_ko(desc[:420])
+                if summary_ko==KO_FALLBACK: summary_ko=title_ko
+                articles.append({'title':title_ko,'url':link,'published':pub,'summary':summary_ko})
             if len(articles)>=3: break
         if articles:
             text=' · '.join(re.sub(r'\s+',' ',a['title'])[:72] for a in articles[:2])
