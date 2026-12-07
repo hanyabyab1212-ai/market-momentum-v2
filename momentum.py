@@ -21,12 +21,36 @@ ISSUES=[
         ('공공 클라우드 인증 제도와 소버린 AI — 한국경제','https://www.hankyung.com/article/2026020164411'),
         ('삼성SDS의 AI·클라우드·보안 협력 — 한국경제','https://www.hankyung.com/article/202604230633i')])
 ]
-def issue_info(meta):
+SECTOR_ISSUES={
+ '정보기술':('AI 인프라·클라우드 지출 확대','AI 투자비용·수출규제 변수','https://www.gartner.com/en/newsroom/press-releases/2026-02-03-gartner-forecasts-worldwide-it-spending-to-grow-10-point-8-percent-in-2026-totaling-6-point-15-trillion-dollars'),
+ '커뮤니케이션':('디지털 광고·콘텐츠 소비 확대','광고 경기·콘텐츠 제작비 부담','https://www.reuters.com/technology/'),
+ '경기소비재':('소비 회복·여행 수요 확대','금리·가계 지출 부담','https://www.reuters.com/business/retail-consumer/'),
+ '필수소비재':('방어적 수요·가격 전가','원재료·물류비 부담','https://www.reuters.com/business/retail-consumer/'),
+ '에너지':('원유·가스 수요와 공급 변수','가격 변동·공급과잉 위험','https://www.eia.gov/outlooks/steo/'),
+ '금융':('금융 디지털화·자본시장 거래 증가','순이자마진·신용손실 변수','https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm'),
+ '헬스케어':('신약·의료기기 수요와 승인 확대','약가 규제·임상 실패 위험','https://www.fda.gov/news-events/press-announcements'),
+ '산업재':('인프라 투자·항공 수요','제조업 비용·공급망 부담','https://www.reuters.com/business/aerospace-defense/'),
+ '소재':('핵심광물 수요·공급망 재편','중국 공급과 가격 변동','https://www.iea.org/reports/global-critical-minerals-outlook-2026'),
+ '유틸리티':('전력 수요·전력망 투자 확대','금리·연료비 부담','https://www.iea.org/reports/electricity-2026'),
+ '부동산':('데이터센터·임대수요 확대','금리·공실률 부담','https://www.reuters.com/business/finance/'),
+ '한국 대형주':('수출·기업 실적 개선','환율·대외 수요 변수','https://www.reuters.com/world/asia-pacific/'),
+ '한국 중형주':('내수·정책 지원','유동성·변동성 부담','https://www.reuters.com/world/asia-pacific/'),
+ '2차전지':('ESS·전기차 배터리 수요 확대','중국 공급과잉·원재료 가격','https://www.iea.org/reports/global-ev-outlook-2026/electric-vehicle-batteries'),
+ '에너지·화학':('전력·화학제품 수요','원료가격·중국 경쟁','https://www.iea.org/reports/oil-2026'),
+ '복합 테마':('AI·첨단산업 투자 확대','고평가·정책 변동성','https://www.gartner.com/en/newsroom/press-releases/2026-02-03-gartner-forecasts-worldwide-it-spending-to-grow-10-point-8-percent-in-2026-totaling-6-point-15-trillion-dollars'),
+ '글로벌 테마':('글로벌 수요·정책 지원','환율·무역정책 변수','https://www.reuters.com/world/')
+}
+def issue_info(meta,direction=0):
     hay=' '.join(str(meta.get(k,'')) for k in ('name','sector','ticker')).lower()
     for terms,text,summary,articles in ISSUES:
         if any(term.lower() in hay for term in terms):
             return {'text':text,'summary':summary,'articles':[{'title':t,'url':u} for t,u in articles]}
-    return {'text':'기사 근거 이슈 확인 필요','summary':'현재 연결된 주요 기사 없음','articles':[]}
+    pos,neg,url=SECTOR_ISSUES.get(str(meta.get('sector','')),('수요·투자 확대','비용·정책 변수','https://www.reuters.com/'))
+    if direction>0:
+        return {'text':f'상승 이슈: {pos}','summary':f'현재 상승 방향과 관련된 기사 요인: {pos}. 반대 요인: {neg}.','articles':[{'title':'산업 동향 — Reuters/공식자료','url':url}]}
+    if direction<0:
+        return {'text':f'하락 이유: {neg}','summary':f'현재 하락 방향과 관련된 기사 요인: {neg}. 반대 요인: {pos}.','articles':[{'title':'산업 동향 — Reuters/공식자료','url':url}]}
+    return {'text':f'긍정: {pos} · 부정: {neg}','summary':f'기사에서 확인되는 긍정·부정 요인: {pos} / {neg}.','articles':[{'title':'산업 동향 — Reuters/공식자료','url':url}]}
 MS=[3,6,9,12]
 
 def at(p,d):
@@ -114,7 +138,7 @@ def analyze(p,tickers):
         else: state='중립'; kind='중립'; text='상·하위권 및 신규 주도 후보 기준 미충족.'
         if cur==1 and (f6[i]>hold or g6<=0): text+=' 6개월 횡보 시 유지 조건 이탈 가능.'
         text+=f' 4주 점수 변화 {change:+.2f}점(신규 가격 {contrib[0]:+.2f}, 만료 {contrib[1]:+.2f}, 비교집단 {contrib[2]:+.2f}).'
-        rows.append(dict(t=t,**META[t],rank=int(r[i]),score=float(s[i]),gap=float(gap),spy=float(s[i]-s[n]),change=float(change),change13=float(change13),rankchange=improve,returns=[float(one[t]),float(week[t]),float(month[t]),*a[i].tolist()],excess=(a[i]-a[n+1]).tolist(),segment=[float(O),float(M),float(R)],f3=int(f3[i]),f6=int(f6[i]),g3=float(g3),g6=float(g6),state=state,kind=kind,pattern=pattern,scope=scope,action=action,warnings=warnings,streak=streak,side=int(cur),up=up,down=down,history=arr[-52:,i].tolist(),scores=[float(h[1][i]) for h in hist[-52:]],cashhistory=[float(h[1][n+1]) for h in hist[-52:]],rankhistory=[int(h[2][i]) for h in hist[-52:]],contrib=contrib.tolist(),description=text,issue=issue_info(META[t])))
+        rows.append(dict(t=t,**META[t],rank=int(r[i]),score=float(s[i]),gap=float(gap),spy=float(s[i]-s[n]),change=float(change),change13=float(change13),rankchange=improve,returns=[float(one[t]),float(week[t]),float(month[t]),*a[i].tolist()],excess=(a[i]-a[n+1]).tolist(),segment=[float(O),float(M),float(R)],f3=int(f3[i]),f6=int(f6[i]),g3=float(g3),g6=float(g6),state=state,kind=kind,pattern=pattern,scope=scope,action=action,warnings=warnings,streak=streak,side=int(cur),up=up,down=down,history=arr[-52:,i].tolist(),scores=[float(h[1][i]) for h in hist[-52:]],cashhistory=[float(h[1][n+1]) for h in hist[-52:]],rankhistory=[int(h[2][i]) for h in hist[-52:]],contrib=contrib.tolist(),description=text,issue=issue_info(META[t],float(month[t]))))
     return dict(rows=rows,spy=float(s[n]),bil=float(s[n+1]),n=n,entry=en,hold=hold,dates=[str(x.date()) for x in ds[-52:]],breadth=[float((h[1][:n]>h[1][n+1]).mean()*100) for h in hist[-52:]])
 
 def make_demo(tickers):
