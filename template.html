@@ -41,7 +41,7 @@ function render(){updateHeader();nav();kpis();renderMain();$('detail').hidden=tr
     }
   }
   const oldShow=show;
-  show=function(t){oldShow(t);const r=B().rows.find(x=>x.t===t),d=$('detail');if(!r||!d)return;const old=d.querySelector('.issue-detail');if(old)old.remove();const links=r.issue.articles.length?r.issue.articles.map(a=>`<li><a href="${a.url}" target="_blank" rel="noopener">${a.title}</a></li>`).join(''):'<li>연결된 주요 기사 없음</li>';d.insertAdjacentHTML('beforeend',`<section class="issue-detail" style="margin-top:18px;padding:14px;background:#f7f9fb;border:1px solid #e2e7ee;border-radius:8px"><h3>산업 이슈 핵심 정리</h3><p>${r.issue.summary}</p><ul style="line-height:1.8;margin:8px 0 0;padding-left:20px">${links}</ul></section>`) };
+  show=function(t){oldShow(t);const r=B().rows.find(x=>x.t===t),d=$('detail');if(!r||!d)return;const old=d.querySelector('.issue-detail');if(old)old.remove();const links=r.issue.articles.length?r.issue.articles.map(a=>`<li><a href="${a.url}" target="_blank" rel="noopener">${a.title}</a></li>`).join(''):'<li>연결된 주요 기사 없음</li>';d.insertAdjacentHTML('beforeend',`<section class="issue-detail" style="margin-top:18px;padding:14px;background:#f7f9fb;border:1px solid #e2e7ee;border-radius:8px"><h3>산업 이슈 핵심 정리</h3><div style="white-space:pre-line;line-height:1.7">${r.issue.summary}</div><ul style="line-height:1.8;margin:8px 0 0;padding-left:20px">${links}</ul></section>`) };
   new MutationObserver(()=>decorate()).observe($('main'),{childList:true,subtree:true});
   decorate();
 })();

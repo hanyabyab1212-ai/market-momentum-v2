@@ -1,4 +1,4 @@
-import argparse, itertools, json, math, os, re, urllib.parse, urllib.request
+import argparse, html, itertools, json, math, os, re, urllib.parse, urllib.request
 import xml.etree.ElementTree as ET
 from pathlib import Path
 import numpy as np
@@ -43,28 +43,33 @@ SECTOR_ISSUES={
 }
 NEWS_CACHE={}
 ALLOWED_NEWS=('reuters.com','ft.com','wsj.com','hankyung.com','mk.co.kr')
+NEWS_TERMS={'헬스케어':'healthcare biotech drug approval','산업재':'industrials infrastructure manufacturing','금융':'banks insurance interest rates','경기소비재':'consumer retail travel housing','필수소비재':'consumer staples food beverage','에너지':'oil gas energy','소재':'metals mining materials','부동산':'real estate data center','정보기술':'technology software cloud AI','커뮤니케이션':'telecom media advertising','유틸리티':'power grid utilities','반도체':'semiconductor memory chip','2차전지':'battery EV ESS','에너지·화학':'energy chemicals','복합 테마':'technology AI'}
 def live_news(meta,direction):
     sector=str(meta.get('sector','')); name=str(meta.get('name',''))
     key=(sector,name,'up' if direction>0 else 'down' if direction<0 else 'neutral')
     if key in NEWS_CACHE:return NEWS_CACHE[key]
     bias='demand OR investment OR growth OR sales' if direction>0 else 'cost OR risk OR decline OR slowdown' if direction<0 else 'policy OR demand OR cost'
-    query=f'"{name}" {bias} (Reuters OR "Financial Times" OR "Wall Street Journal" OR 한국경제 OR 매일경제)'
+    terms=NEWS_TERMS.get(sector,sector)
+    query=f'("{name}" OR "{sector}" OR {terms}) {bias} (Reuters OR "Financial Times" OR "Wall Street Journal" OR 한국경제 OR 매일경제)'
     url='https://news.google.com/rss/search?'+urllib.parse.urlencode({'q':query,'hl':'en-US','gl':'US','ceid':'US:en'})
     try:
         req=urllib.request.Request(url,headers={'User-Agent':'market-momentum/2.0'})
         root=ET.fromstring(urllib.request.urlopen(req,timeout=12).read())
         articles=[]
         for item in root.findall('./channel/item'):
-            source=item.find('source'); source_url=(source.get('url','') if source is not None else '').lower()
-            if not any(domain in source_url for domain in ALLOWED_NEWS): continue
+            source=item.find('source'); source_url=(source.get('url','') if source is not None else '').lower(); source_name=(source.text or '').lower() if source is not None else ''
+            if not any(domain in source_url or domain.split('.')[0] in source_name or name in source_name for domain in ALLOWED_NEWS): continue
             title=(item.findtext('title') or '').rsplit(' - ',1)[0].strip()
             link=item.findtext('link') or ''
             pub=item.findtext('pubDate') or ''
-            if title and link: articles.append({'title':title,'url':link,'published':pub})
+            desc=html.unescape(re.sub('<[^>]+>',' ',item.findtext('description') or ''))
+            desc=re.sub(r'\s+',' ',desc).strip()
+            if title and link: articles.append({'title':title,'url':link,'published':pub,'summary':desc[:420]})
             if len(articles)>=3: break
         if articles:
             text=' · '.join(re.sub(r'\s+',' ',a['title'])[:72] for a in articles[:2])
-            result={'text':text,'summary':'기사 제목과 게시 시각을 자동 수집해 표시합니다. 기사 원문에서 확인되지 않은 해석은 추가하지 않습니다.','articles':articles}
+            detail='\n\n'.join(f"{a['title']}\n{a['summary']}" for a in articles if a.get('summary'))
+            result={'text':text,'summary':detail or '기사 원문 요약이 제공되지 않았습니다. 기사 링크에서 원문을 확인하세요.','articles':articles}
             NEWS_CACHE[key]=result; return result
     except Exception:
         pass
