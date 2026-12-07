@@ -47,10 +47,10 @@ def issue_info(meta,direction=0):
             return {'text':text,'summary':summary,'articles':[{'title':t,'url':u} for t,u in articles]}
     pos,neg,url=SECTOR_ISSUES.get(str(meta.get('sector','')),('수요·투자 확대','비용·정책 변수','https://www.reuters.com/'))
     if direction>0:
-        return {'text':f'상승 이슈: {pos}','summary':f'현재 상승 방향과 관련된 기사 요인: {pos}. 반대 요인: {neg}.','articles':[{'title':'산업 동향 — Reuters/공식자료','url':url}]}
+        return {'text':pos,'summary':f'현재 상승 방향과 관련된 기사 요인: {pos}. 반대 요인: {neg}.','articles':[{'title':'산업 동향 — Reuters/공식자료','url':url}]}
     if direction<0:
-        return {'text':f'하락 이유: {neg}','summary':f'현재 하락 방향과 관련된 기사 요인: {neg}. 반대 요인: {pos}.','articles':[{'title':'산업 동향 — Reuters/공식자료','url':url}]}
-    return {'text':f'긍정: {pos} · 부정: {neg}','summary':f'기사에서 확인되는 긍정·부정 요인: {pos} / {neg}.','articles':[{'title':'산업 동향 — Reuters/공식자료','url':url}]}
+        return {'text':neg,'summary':f'현재 하락 방향과 관련된 기사 요인: {neg}. 반대 요인: {pos}.','articles':[{'title':'산업 동향 — Reuters/공식자료','url':url}]}
+    return {'text':f'{pos} · {neg}','summary':f'기사에서 확인되는 긍정·부정 요인: {pos} / {neg}.','articles':[{'title':'산업 동향 — Reuters/공식자료','url':url}]}
 MS=[3,6,9,12]
 
 def at(p,d):
