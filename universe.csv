@@ -1,0 +1,70 @@
+ticker,name,sector,group
+XLK,정보기술,정보기술,sector
+XLC,커뮤니케이션,커뮤니케이션,sector
+XLY,경기소비재,경기소비재,sector
+XLP,필수소비재,필수소비재,sector
+XLE,에너지,에너지,sector
+XLF,금융,금융,sector
+XLV,헬스케어,헬스케어,sector
+XLI,산업재,산업재,sector
+XLB,소재,소재,sector
+XLU,유틸리티,유틸리티,sector
+XLRE,부동산,부동산,sector
+SOXX,반도체,정보기술,theme
+IGV,소프트웨어,정보기술,theme
+CIBR,사이버보안,정보기술,theme
+WCLD,클라우드,정보기술,theme
+IGN,네트워크 장비,정보기술,theme
+FDN,인터넷 플랫폼,커뮤니케이션,theme
+XTL,통신,커뮤니케이션,theme
+ITA,항공우주·방산,산업재,theme
+PAVE,인프라,산업재,theme
+AIRR,미국 제조업,산업재,theme
+IYT,운송,산업재,theme
+JETS,항공,산업재,theme
+PHO,수자원 인프라,산업재,theme
+KBE,은행,금융,theme
+KRE,지역은행,금융,theme
+KIE,보험,금융,theme
+KCE,자본시장,금융,theme
+XBI,바이오테크,헬스케어,theme
+XPH,제약,헬스케어,theme
+IHI,의료기기,헬스케어,theme
+IHF,의료 서비스,헬스케어,theme
+XRT,소매,경기소비재,theme
+ITB,주택건설,경기소비재,theme
+PEJ,레저·엔터테인먼트,경기소비재,theme
+PBJ,식음료,필수소비재,theme
+XOP,석유·가스 탐사,에너지,theme
+OIH,유전서비스,에너지,theme
+AMLP,미드스트림,에너지,theme
+FCG,천연가스 기업,에너지,theme
+XME,금속·광업,소재,theme
+REZ,주거용 부동산,부동산,theme
+INDS,산업용 부동산,부동산,theme
+MAGS,매그니피센트 7,복합 테마,theme
+ARKK,혁신 기술,복합 테마,theme
+AIQ,AI·빅데이터,정보기술,global
+CHAT,생성형 AI,정보기술,global
+QTUM,양자컴퓨팅 관련,정보기술,global
+BOTZ,로봇·자동화,정보기술,global
+GRID,전력망,산업재,global
+UFO,우주산업,산업재,global
+FINX,핀테크,금융,global
+IPAY,디지털 결제,금융,global
+BLOK,블록체인 기업,금융,global
+ARKG,유전체,헬스케어,global
+DRIV,전기차·자율주행,경기소비재,global
+SOCL,소셜미디어,커뮤니케이션,global
+ESPO,게임·e스포츠,커뮤니케이션,global
+COPX,구리 광산,소재,global
+GDX,금광,소재,global
+LIT,리튬·배터리,소재,global
+REMX,희토류,소재,global
+SLX,철강,소재,global
+MOO,농업,소재,global
+NLR,원자력,유틸리티,global
+URA,우라늄,유틸리티,global
+TAN,태양광,유틸리티,global
+ICLN,청정에너지,유틸리티,global
+DTCR,데이터센터·디지털 인프라,부동산,global
