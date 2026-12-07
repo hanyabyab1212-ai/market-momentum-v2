@@ -133,9 +133,18 @@ def live_news(meta,direction):
                 title_ko=a.get('title','').strip()
                 summary_ko=a.get('summary','').strip()
                 if title_ko:
-                    detail_parts.append(title_ko)
+                    detail_parts.append(f'사건: {title_ko}')
                 if summary_ko and summary_ko != title_ko:
-                    detail_parts.append(summary_ko)
+                    detail_parts.append(f'기사에 적힌 상황: {summary_ko}')
+            status_label='상승' if direction>0 else '하락' if direction<0 else '중립'
+            detail_parts.append(f'현재 모멘텀 상태: {status_label}. 위 내용은 연결된 기사 원문에서 확인되는 사건·상황을 요약한 것입니다.')
+            pos,neg=SECTOR_ISSUES.get(sector,('수요·투자 확대','비용·정책 변수'))[:2]
+            if direction>0:
+                detail_parts.append(f'산업 영향: {pos}. 반대 변수: {neg}.')
+            elif direction<0:
+                detail_parts.append(f'산업 부담: {neg}. 완충 변수: {pos}.')
+            else:
+                detail_parts.append(f'산업 변수: {pos} · {neg}.')
             detail='\n\n'.join(detail_parts)
             result={'text':text,'summary':detail or '기사 원문 요약이 제공되지 않았습니다. 기사 링크에서 원문을 확인하세요.','articles':articles}
             NEWS_CACHE[key]=result; return result
