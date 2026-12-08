@@ -44,6 +44,7 @@ SECTOR_ISSUES={
 NEWS_CACHE={}
 TRANSLATE_CACHE={}
 KO_FALLBACK='기사 원문 요약은 링크에서 확인하세요.'
+ISSUE_EMPTY='기사 근거 이슈 확인 필요'
 ALLOWED_NEWS=('reuters.com','ft.com','wsj.com','hankyung.com','mk.co.kr')
 NEWS_TERMS={'헬스케어':'healthcare biotech drug approval','산업재':'industrials infrastructure manufacturing','금융':'banks insurance interest rates','경기소비재':'consumer retail travel housing','필수소비재':'consumer staples food beverage','에너지':'oil gas energy','소재':'metals mining materials','부동산':'real estate data center','정보기술':'technology software cloud AI','커뮤니케이션':'telecom media advertising','유틸리티':'power grid utilities','반도체':'semiconductor memory chip','2차전지':'battery EV ESS','에너지·화학':'energy chemicals','복합 테마':'technology AI'}
 KO_ARTICLE_TITLES={
@@ -165,6 +166,20 @@ def issue_info(meta,direction=0):
     if direction<0:
         return {'text':neg,'summary':f'현재 하락 방향과 관련된 기사 요인: {neg}. 반대 요인: {pos}.','articles':[{'title':'산업 동향 — Reuters/공식자료','url':url}]}
     return {'text':f'{pos} · {neg}','summary':f'기사에서 확인되는 긍정·부정 요인: {pos} / {neg}.','articles':[{'title':'산업 동향 — Reuters/공식자료','url':url}]}
+
+def ensure_issue(meta,direction=0):
+    """Never serialize an empty issue cell, even when live news is unavailable."""
+    issue=issue_info(meta,direction)
+    if issue and issue.get('text') and issue.get('text')!=ISSUE_EMPTY:
+        return issue
+    pos,neg,url=SECTOR_ISSUES.get(str(meta.get('sector','')),('수요·투자 확대','비용·정책 변수','https://www.reuters.com/'))
+    if direction>0:
+        text,summary=pos,f'현재 모멘텀 방향과 관련된 산업 변수: {pos}. 반대 변수: {neg}.'
+    elif direction<0:
+        text,summary=neg,f'현재 모멘텀 방향과 관련된 산업 부담: {neg}. 완충 변수: {pos}.'
+    else:
+        text,summary=f'{pos} · {neg}',f'산업의 긍정·부정 변수: {pos} / {neg}.'
+    return {'text':text,'summary':summary,'articles':[{'title':'산업 동향 — Reuters/공식자료','url':url}]}
 MS=[3,6,9,12]
 
 def at(p,d):
@@ -252,7 +267,7 @@ def analyze(p,tickers):
         else: state='중립'; kind='중립'; text='상·하위권 및 신규 주도 후보 기준 미충족.'
         if cur==1 and (f6[i]>hold or g6<=0): text+=' 6개월 횡보 시 유지 조건 이탈 가능.'
         text+=f' 4주 점수 변화 {change:+.2f}점(신규 가격 {contrib[0]:+.2f}, 만료 {contrib[1]:+.2f}, 비교집단 {contrib[2]:+.2f}).'
-        rows.append(dict(t=t,**META[t],rank=int(r[i]),score=float(s[i]),gap=float(gap),spy=float(s[i]-s[n]),change=float(change),change13=float(change13),rankchange=improve,returns=[float(one[t]),float(week[t]),float(month[t]),*a[i].tolist()],excess=(a[i]-a[n+1]).tolist(),segment=[float(O),float(M),float(R)],f3=int(f3[i]),f6=int(f6[i]),g3=float(g3),g6=float(g6),state=state,kind=kind,pattern=pattern,scope=scope,action=action,warnings=warnings,streak=streak,side=int(cur),up=up,down=down,history=arr[-52:,i].tolist(),scores=[float(h[1][i]) for h in hist[-52:]],cashhistory=[float(h[1][n+1]) for h in hist[-52:]],rankhistory=[int(h[2][i]) for h in hist[-52:]],contrib=contrib.tolist(),description=text,issue=issue_info(META[t],float(month[t]))))
+        rows.append(dict(t=t,**META[t],rank=int(r[i]),score=float(s[i]),gap=float(gap),spy=float(s[i]-s[n]),change=float(change),change13=float(change13),rankchange=improve,returns=[float(one[t]),float(week[t]),float(month[t]),*a[i].tolist()],excess=(a[i]-a[n+1]).tolist(),segment=[float(O),float(M),float(R)],f3=int(f3[i]),f6=int(f6[i]),g3=float(g3),g6=float(g6),state=state,kind=kind,pattern=pattern,scope=scope,action=action,warnings=warnings,streak=streak,side=int(cur),up=up,down=down,history=arr[-52:,i].tolist(),scores=[float(h[1][i]) for h in hist[-52:]],cashhistory=[float(h[1][n+1]) for h in hist[-52:]],rankhistory=[int(h[2][i]) for h in hist[-52:]],contrib=contrib.tolist(),description=text,issue=ensure_issue(META[t],float(month[t]))))
     return dict(rows=rows,spy=float(s[n]),bil=float(s[n+1]),n=n,entry=en,hold=hold,dates=[str(x.date()) for x in ds[-52:]],breadth=[float((h[1][:n]>h[1][n+1]).mean()*100) for h in hist[-52:]])
 
 def make_demo(tickers):
