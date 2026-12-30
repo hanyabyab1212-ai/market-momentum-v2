@@ -1,5 +1,7 @@
 """Refresh docs/quotes.json (index, FX and commodity closes). Independent of momentum.py."""
 import json, math
+import csv, io
+from urllib.request import urlopen
 from datetime import datetime, time
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -17,7 +19,12 @@ T = {
  'kr': {'코스피': ('^KS11', SE, (16, 0), '{:,.2f}'), '코스닥': ('^KQ11', SE, (16, 0), '{:,.2f}'),
         '원/달러': ('KRW=X', 'Europe/London', (23, 0), '{:,.1f}원')},
  'eco': {'달러인덱스': ('DX-Y.NYB', NY, (17, 30), '{:.2f}'), 'WTI': ('CL=F', NY, (17, 30), '${:,.2f}'),
-         '브렌트유': ('BZ=F', NY, (18, 30), '${:,.2f}'), '금 선물': ('GC=F', NY, (17, 30), '${:,.2f}')},
+         '브렌트유': ('BZ=F', NY, (18, 30), '${:,.2f}'), '미 10년 국채금리': ('^TNX', NY, (16, 30), '{:.3f}%'),
+         '미 단기 국채금리(13주)': ('^IRX', NY, (16, 30), '{:.3f}%'),
+         '미 소매판매': ('fred:RSAFS', SE, (0, 0), '${:,.1f}B'),
+         '미 산업생산': ('fred:INDPRO', SE, (0, 0), '{:,.1f}'),
+         '미 실업률': ('fred:UNRATE', SE, (0, 0), '{:.1f}%'),
+         '미 비농업고용': ('fred:PAYEMS', SE, (0, 0), '{:,.0f}천명')},
 }
 
 def pick(rows, zone, final, now):
@@ -32,6 +39,16 @@ def fetch(ticker):
     h = yf.Ticker(ticker).history(period='1y', auto_adjust=False)
     return [(i.date(), float(c)) for i, c in h['Close'].items()]
 
+def fetch_fred(series):
+    url = f'https://fred.stlouisfed.org/graph/fredgraph.csv?id={series}'
+    with urlopen(url, timeout=20) as r:
+        rows = csv.DictReader(io.TextIOWrapper(r, encoding='utf-8'))
+        return [(datetime.strptime(x['observation_date'], '%Y-%m-%d').date(), float(x[series]))
+                for x in rows if x[series] not in ('', '.')]
+
+def fetch_series(ticker):
+    return fetch_fred(ticker[5:]) if ticker.startswith('fred:') else fetch(ticker)
+
 def build(old, now, get=fetch):
     cards, history, fresh = {}, {}, 0
     for menu, items in T.items():
@@ -39,7 +56,7 @@ def build(old, now, get=fetch):
         history[menu] = dict(old.get('history', {}).get(menu, {}))
         for name, (tick, zone, final, f) in items.items():
             try:
-                rows = get(tick)
+                rows = fetch_series(tick) if get is fetch else get(tick)
                 two = pick(rows, zone, final, now)
                 if not two: raise ValueError('not enough finished bars')
                 (_, a), (d, b) = two
