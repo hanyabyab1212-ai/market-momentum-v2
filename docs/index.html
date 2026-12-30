@@ -50,9 +50,9 @@ function render(){updateHeader();nav();kpis();renderMain();$('detail').hidden=tr
 </script>
 <style>
 .topnav{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}.topnav div{max-width:1640px;margin:auto;padding:0 30px;display:flex;overflow-x:auto}.topnav button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;padding:14px 15px;white-space:nowrap;color:var(--muted);font-weight:600}.topnav button[aria-current=page]{color:var(--ink);border-color:var(--nav)}
-[hidden]{display:none!important}.brief{font-size:16px;line-height:1.65;margin:0 0 16px;max-width:75ch}.dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}.dgrid strong{font-variant-numeric:tabular-nums}.news{list-style:none;margin:0;padding:0}.news li{padding:14px 0;border-top:1px solid var(--line)}.news li:first-child{border:0;padding-top:4px}.news p{margin:5px 0;line-height:1.65;max-width:75ch}.news a{font-weight:650;font-size:15px}.ev{display:grid;grid-template-columns:120px 60px 1fr;gap:6px;padding:9px 0;border-top:1px solid var(--line)}.card+.card{margin-top:16px}
+#daily[hidden],#momentum[hidden]{display:none}.brief{font-size:16px;line-height:1.65;margin:0 0 16px;max-width:75ch}.dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}.dgrid strong{font-variant-numeric:tabular-nums}.news{list-style:none;margin:0;padding:0}.news li{padding:14px 0;border-top:1px solid var(--line)}.news li:first-child{border:0;padding-top:4px}.news p{margin:5px 0;line-height:1.65;max-width:75ch}.news a{font-weight:650;font-size:15px}.iss ol{margin:0;padding-left:22px}.iss li{padding:7px 0;line-height:1.65;max-width:80ch}.iss small{white-space:nowrap}.ev{display:grid;grid-template-columns:120px 60px 1fr;gap:6px;padding:9px 0;border-top:1px solid var(--line)}#daily .card+.card{margin-top:16px}
 .cal{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.cal b{text-align:center;color:var(--muted);font-size:12px}.day{min-height:78px;border:1px solid var(--line);border-radius:7px;padding:7px;font-size:12px;color:var(--muted)}.day.off{background:#eef1f5}.day i{display:block;font-style:normal;font-weight:650;margin-top:4px;padding:3px 6px;border-radius:5px;background:#e2edff;color:#285eab;word-break:keep-all;overflow-wrap:anywhere}.day i.q{background:#fff0cd;color:#805000}
-@media(max-width:900px){.topnav div{padding:0 8px}}@media(max-width:640px){.calcard{display:none}.calcard+.card{margin-top:0}.ev{grid-template-columns:88px 44px 1fr}}
+@media(max-width:900px){.topnav div{padding:0 8px}}@media(max-width:640px){.calcard{display:none}#daily .calcard+.card{margin-top:0}.ev{grid-template-columns:88px 44px 1fr}}
 </style>
 <script>
 (function(){
@@ -60,9 +60,11 @@ const N=[['us','미국 증시'],['cn','중국 증시'],['kr','한국 증시'],['
 const E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),U=u=>/^https?:\/\//.test(u)?E(u):'#';
 const el=id=>document.getElementById(id),W='일월화수목금토',day=s=>new Date(s+'T00:00:00Z'),md=s=>{const d=day(s);return `${d.getUTCMonth()+1}/${d.getUTCDate()} (${W[d.getUTCDay()]})`};
 const now=()=>new Date(Date.now()+324e5).toISOString().slice(0,10),dd=s=>{const n=Math.round((day(s)-day(now()))/864e5);return n>0?'D-'+n:n===0?'오늘':'지남'};
-let X=null;
-function cards(a){return `<div class="dgrid">${a.map(([n,v,c,t])=>`<div class="kpi"><small>${E(n)}</small><strong>${E(v)}</strong><p>${c==null?'':`<b class="${c>0?'pos':c<0?'neg':''}">${c>0?'▲ +':c<0?'▼ ':''}${c.toFixed(2)}%</b> `}${E(t)}</p></div>`).join('')}</div>`}
-function news(a){return `<section class="card"><h2>핵심 뉴스</h2><ul class="news">${a.map(([t,s,p,u])=>`<li><a href="${U(u)}" target="_blank" rel="noopener">${E(t)}</a><p>${E(s)}</p><small class="muted">${E(p)}</small></li>`).join('')}</ul></section>`}
+let X=null,Q=null;
+function live(k,c){const q=Q&&Q.cards&&Q.cards[k]&&Q.cards[k][c[0]];if(!q||!(q[2]>(c[4]||'')))return c;return [c[0],q[0],q[1],md(q[2])+' 기준'+(c[3]?' · '+c[3]:'')]}
+function issues(a){return a.map(b=>`<section class="card iss"><h2>${E(b.label)}</h2><ol>${b.lines.map(([t,p,u])=>`<li>${E(t)} <small><a href="${U(u)}" target="_blank" rel="noopener">${E(p)}</a></small></li>`).join('')}</ol></section>`).join('')}
+function cards(k,a){a=a.map(c=>live(k,c));return `<div class="dgrid">${a.map(([n,v,c,t])=>`<div class="kpi"><small>${E(n)}</small><strong>${E(v)}</strong><p>${c==null?'':`<b class="${c>0?'pos':c<0?'neg':''}">${c>0?'▲ +':c<0?'▼ ':''}${c.toFixed(2)}%</b> `}${E(t)}</p></div>`).join('')}</div>`}
+function news(a){return `<section class="card"><h2>관련 기사</h2><ul class="news">${a.map(([t,s,p,u])=>`<li><a href="${U(u)}" target="_blank" rel="noopener">${E(t)}</a><p>${E(s)}</p><small class="muted">${E(p)}</small></li>`).join('')}</ul></section>`}
 function events(a){return `<section class="card"><h2>주요 일정 (한국시간)</h2>${a.map(([d,t,n])=>`<div class="ev"><b>${md(d)}</b><span class="muted">${E(t)}</span><span>${E(n)}</span></div>`).join('')}</section>`}
 function earn(d){const off=d.closed||{},ds=d.items.map(i=>+day(i[0])),lo=Math.min(...ds),hi=Math.max(...ds);let g='';for(let t=lo-((new Date(lo).getUTCDay()+6)%7)*864e5;t<=hi+(5-new Date(hi).getUTCDay())*864e5;t+=864e5){const x=new Date(t),s=x.toISOString().slice(0,10);if([0,6].includes(x.getUTCDay()))continue;g+=`<div class="day ${off[s]?'off':''}">${x.getUTCMonth()+1}/${x.getUTCDate()}${off[s]?' '+E(off[s]):''}${d.items.filter(i=>i[0]===s).map(i=>`<i class="${i[3]?'q':''}">${E(i[1])}${i[3]?' ?':''}</i>`).join('')}</div>`}
 return `<section class="card calcard"><h2>발표 예상일</h2><p class="note">파란색은 예상일, 노란색 ?는 날짜가 엇갈리거나 바뀔 가능성이 큰 종목입니다.</p><div class="cal">${[...'월화수목금'].map(x=>`<b>${x}</b>`).join('')}${g}</div></section><section class="card"><h2>목록</h2>${d.items.map(i=>`<div class="ev"><b>${md(i[0])}</b><span class="muted">${dd(i[0])}</span><span><b>${E(i[1])}</b> <span class="muted">${E(i[2])}</span></span></div>`).join('')}<p class="note">${E(d.tbd)}</p></section>`}
@@ -70,10 +72,11 @@ function go(k){if(!N.some(n=>n[0]===k))k='us';const m=k==='momentum';el('topnav'
 if(m){updateHeader();return}
 el('eyebrow').textContent='DAILY MARKET MONITOR';if(!X){el('daily').innerHTML='<div class="notice">데일리 데이터를 불러오지 못했습니다.</div>';return}
 const d=X[k];el('subtitle').textContent=d.title;el('asof').textContent=`${d.asof} · 정리 ${X.updated}`;
-el('daily').innerHTML=(X.preview?'<div class="notice">미리보기입니다. 아직 자동 갱신되지 않습니다.</div>':'')+`<p class="brief">${E(d.brief)}</p>`+(d.cards?cards(d.cards):'')+(d.news?news(d.news):'')+(d.events?events(d.events):'')+(d.items?earn(d):'')}
+el('daily').innerHTML=(X.preview?'<div class="notice">미리보기입니다. 아직 자동 갱신되지 않습니다.</div>':'')+`<p class="brief">${E(d.brief)}</p>`+(d.cards?cards(k,d.cards):'')+(d.issues?issues(d.issues):'')+(d.news?news(d.news):'')+(d.events?events(d.events):'')+(d.items?earn(d):'')}
 el('topnav').onclick=e=>{const k=e.target.dataset.k;if(k){history.replaceState(null,'','#'+k);go(k);scrollTo(0,0)}};
 addEventListener('hashchange',()=>{const k=location.hash.slice(1);if(N.some(n=>n[0]===k))go(k)});
 const start=()=>go(location.hash.slice(1));
-const inline=null;if(inline){X=inline;start()}else fetch('daily.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{X=j;start()}).catch(start);
+const inline=null,get=f=>fetch(f,{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);
+if(inline){X=inline;start()}else Promise.all([get('daily.json'),get('quotes.json')]).then(([a,b])=>{X=a;Q=b;start()});
 })();
 </script>

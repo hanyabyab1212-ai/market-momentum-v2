@@ -1,0 +1,30 @@
+name: Update quotes
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [quotes.py, .github/workflows/quotes.yml]
+  schedule:
+    - cron: '43 21 * * 1-5'
+    - cron: '47 8 * * 1-5'
+permissions:
+  contents: write
+concurrency: quotes
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - run: python quotes.py
+      - run: |
+          git config user.name quotes-bot
+          git config user.email quotes-bot@users.noreply.github.com
+          git add docs/quotes.json
+          git diff --cached --quiet && exit 0
+          git commit -m 'Update quotes'
+          for i in 1 2 3; do git pull --rebase origin main && git push && exit 0; sleep 5; done
+          exit 1
