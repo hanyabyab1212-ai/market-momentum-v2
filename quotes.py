@@ -29,7 +29,7 @@ def pick(rows, zone, final, now):
 
 def fetch(ticker):
     import yfinance as yf
-    h = yf.Ticker(ticker).history(period='1mo', auto_adjust=False)
+    h = yf.Ticker(ticker).history(period='1y', auto_adjust=False)
     return [(i.date(), float(c)) for i, c in h['Close'].items()]
 
 def build(old, now, get=fetch):
@@ -46,7 +46,7 @@ def build(old, now, get=fetch):
                 pct = None if tick == '^TNX' else round((b / a - 1) * 100, 2)
                 if pct is not None and abs(pct) > 25: raise ValueError(f'implausible move {pct}%')
                 cards[menu][name] = [f.format(b), pct, d.isoformat()]; fresh += 1
-                history[menu][name] = [[day.isoformat(), close] for day, close in pick(rows, zone, final, now)[-22:]]
+                history[menu][name] = [[day.isoformat(), close] for day, close in pick(rows, zone, final, now)[-260:]]
             except Exception as e:
                 print(f'keep previous {name}: {e}')
     return {'updated': now.astimezone(ZoneInfo(SE)).strftime('%Y-%m-%d %H:%M KST'), 'cards': cards, 'history': history}, fresh
