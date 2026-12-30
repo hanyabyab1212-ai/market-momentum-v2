@@ -45,7 +45,10 @@ NEWS_CACHE={}
 TRANSLATE_CACHE={}
 KO_FALLBACK='기사 원문 요약은 링크에서 확인하세요.'
 ISSUE_EMPTY='기사 근거 이슈 확인 필요'
-ALLOWED_NEWS=('reuters.com','ft.com','wsj.com','hankyung.com','mk.co.kr')
+ALLOWED_NEWS=(
+    'reuters.com','ft.com','wsj.com','hankyung.com','mk.co.kr',
+    'digitimes.com','trendforce.com','theinformation.com','bloomberg.com'
+)
 NEWS_TERMS={'헬스케어':'healthcare biotech drug approval','산업재':'industrials infrastructure manufacturing','금융':'banks insurance interest rates','경기소비재':'consumer retail travel housing','필수소비재':'consumer staples food beverage','에너지':'oil gas energy','소재':'metals mining materials','부동산':'real estate data center','정보기술':'technology software cloud AI','커뮤니케이션':'telecom media advertising','유틸리티':'power grid utilities','반도체':'semiconductor memory chip','2차전지':'battery EV ESS','에너지·화학':'energy chemicals','복합 테마':'technology AI'}
 KO_ARTICLE_TITLES={
     "Microsoft's cloud growth, cash flow offer respite from AI spending fears":'마이크로소프트 클라우드 성장·현금흐름이 AI 지출 우려를 완화',
@@ -102,7 +105,7 @@ def live_news(meta,direction):
     if key in NEWS_CACHE:return NEWS_CACHE[key]
     bias='demand OR investment OR growth OR sales' if direction>0 else 'cost OR risk OR decline OR slowdown' if direction<0 else 'policy OR demand OR cost'
     terms=NEWS_TERMS.get(sector,sector)
-    query=f'("{sector}" OR {terms}) {bias} (Reuters OR "Financial Times" OR "Wall Street Journal" OR 한국경제 OR 매일경제)'
+    query=f'("{sector}" OR {terms}) {bias} (Reuters OR Bloomberg OR "Financial Times" OR "Wall Street Journal" OR DigiTimes OR TrendForce OR "The Information" OR 한국경제 OR 매일경제)'
     url='https://news.google.com/rss/search?'+urllib.parse.urlencode({'q':query,'hl':'en-US','gl':'US','ceid':'US:en'})
     try:
         req=urllib.request.Request(url,headers={'User-Agent':'market-momentum/2.0'})
@@ -125,9 +128,19 @@ def live_news(meta,direction):
                     continue
                 summary_ko=translate_ko(desc[:420])
                 if summary_ko==KO_FALLBACK: summary_ko=title_ko
-                articles.append({'title':title_ko,'url':link,'published':pub,'summary':summary_ko})
-            if len(articles)>=3: break
+                articles.append({'title':title_ko,'url':link,'published':pub,'summary':summary_ko,'source':source.text or ''})
+            if len(articles)>=8: break
         if articles:
+            # Prefer a mix of reputable publications instead of repeating one outlet.
+            diversified=[]; source_counts={}
+            for article in articles:
+                source_key=str(article.get('source','')).lower()
+                source_key=next((domain for domain in ALLOWED_NEWS if domain.split('.')[0] in source_key),source_key)
+                if source_counts.get(source_key,0)>=2: continue
+                source_counts[source_key]=source_counts.get(source_key,0)+1
+                diversified.append(article)
+                if len(diversified)>=5: break
+            articles=diversified
             text=' · '.join(re.sub(r'\s+',' ',a['title'])[:72] for a in articles[:2])
             detail_parts=[]
             for a in articles:
@@ -274,6 +287,39 @@ def make_demo(tickers):
     rng=np.random.default_rng(2026); dates=pd.bdate_range(end='2026-12-04',periods=850); n=len(tickers); market=rng.normal(.00025,.008,len(dates)); x=rng.normal(0,.009,(len(dates),n))+market[:,None]*.65+rng.uniform(-.0007,.001,n)
     x[-75:,:]+=rng.uniform(-.0016,.0016,n); x[-20:,:]+=rng.uniform(-.001,.001,n); p=pd.DataFrame(100*np.exp(x.cumsum(axis=0)),index=dates,columns=tickers); p['SPY']=100*np.exp(market.cumsum()); p['BIL']=100*np.exp(np.arange(len(dates))*.00014); return p
 
+def build_index_cards(args):
+    """Build independent closing-price cards; this does not feed momentum calculations."""
+    groups={
+        'us': [('S&P 500','^GSPC'),('나스닥 종합','^IXIC'),('다우존스','^DJI')],
+        'kr': [('코스피','^KS11'),('코스닥','^KQ11'),('코스피200','^KS200')],
+        'cn': [('상하이 종합','000001.SS'),('선전 종합','399001.SZ'),('CSI 300','000300.SS')],
+    }
+    symbols=[symbol for items in groups.values() for _,symbol in items]
+    if args.demo:
+        rng=np.random.default_rng(2026); dates=pd.bdate_range(end='2026-12-04',periods=260)
+        close=pd.DataFrame(index=dates)
+        for i,symbol in enumerate(symbols):
+            close[symbol]=100*np.exp(np.cumsum(rng.normal(.0002,.009,len(dates))))*(1+i*.35)
+    else:
+        import yfinance as yf
+        raw=yf.download(symbols,period='1y',auto_adjust=False,progress=False,threads=True)
+        close=raw['Close'] if isinstance(raw.columns,pd.MultiIndex) else raw
+        close=close.reindex(columns=symbols).sort_index()
+    result={}
+    for market,items in groups.items():
+        cards=[]
+        for name,symbol in items:
+            series=pd.to_numeric(close[symbol],errors='coerce').dropna()
+            if len(series)<2: continue
+            recent=series.tail(60)
+            last=float(series.iloc[-1]); previous=float(series.iloc[-2])
+            cards.append({'name':name,'ticker':symbol,'value':last,'change':last-previous,
+                          'change_pct':last/previous-1,'date':str(series.index[-1].date()),
+                          'high52':float(series.tail(252).max()),'low52':float(series.tail(252).min()),
+                          'history':[{'date':str(idx.date()),'value':float(value)} for idx,value in recent.items()]})
+        result[market]=cards
+    return result
+
 def build_market(meta, rawcols, source_label, args, timezone):
     global META
     META=meta; ticks=list(meta); allcols=ticks+['SPY','BIL']; excluded=[]
@@ -309,6 +355,6 @@ def main():
     us_ticks=list(META); kr_ticks=list(META_KR)
     us=build_market(META,us_ticks+['SPY','BIL'],'Yahoo Finance 조정종가 · 미국 시장',args,'America/New_York')
     kr=build_market(META_KR,kr_ticks+['069500.KS','153130.KS'],'Yahoo Finance 조정종가 · 한국 시장',args,'Asia/Seoul')
-    data={'demo':args.demo,'markets':{'us':us,'kr':kr}}
+    data={'demo':args.demo,'markets':{'us':us,'kr':kr},'indices':build_index_cards(args)}
     out=Path(args.out) if args.out else BASE/('demo.html' if args.demo else 'docs/index.html'); out.parent.mkdir(parents=True,exist_ok=True); out.write_text((BASE/'template.html').read_text(encoding='utf-8').replace('__PAYLOAD__',json.dumps(data,ensure_ascii=False,allow_nan=False)),encoding='utf-8'); print(out)
 if __name__=='__main__': main()

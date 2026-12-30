@@ -21,6 +21,8 @@ Start-Process docs/index.html
 ## 자동 갱신
 GitHub 저장소에 프로젝트를 올리고 Actions를 허용한 뒤 Settings > Pages > Deploy from a branch > main /docs를 선택합니다. 포함된 워크플로는 미국 거래일 이후 한국시간 화~토 07:37(UTC 22:37 월~금)에 실행되도록 설정했습니다. 수동 실행도 가능합니다. GitHub의 예약 작업 지연 및 저장소 권한이 발생할 수 있습니다. 실제 배포나 작업 등록은 하지 않았습니다. Windows에서는 `update_windows.bat`을 작업 스케줄러에서 실행할 수도 있습니다.
 
+산업 이슈 기사 수집은 Reuters, Bloomberg, Financial Times, Wall Street Journal, DigiTimes, TrendForce, The Information, 한국경제, 매일경제를 우선 대상으로 합니다. 사용자가 전달한 링크 중 DigiTimes는 `digitimes.com`, TrendForce는 `trendforce.com`, The Information은 `theinformation.com`이 정확한 주소입니다. 기사 접근 제한이나 번역 실패 시 해당 기사는 제외하고, 임의의 내용을 생성하지 않습니다.
+
 ## 방법론
 - 11개 섹터, 34개 미국 중심 산업/테마 후보 및 24개 글로벌 테마 후보를 분리합니다. 미국 중심은 운용사 구성 종목 국가 비중 실사 전 후보이며 엄격한 미국 기업 전용은 아닙니다. 테마 간 편입 종목 중복 가능.
 - 각 집단별 3/6/9/12개월 총수익률 횡단면 z-score 합산, ±3 절사. SPY/BIL은 순위 제외. 진입 상위 20%, 유지 35% 및 BIL 상회, 하위는 대칭. 순위 경계는 올림. 주별 재구성에서 처음 관찰 이전 상태는 알 수 없음.
