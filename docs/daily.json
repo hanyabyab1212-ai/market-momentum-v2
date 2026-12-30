@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-30 13:35 KST",
+ "updated": "2026-12-30 13:22 KST",
  "preview": false,
  "us": {
   "title": "미국 증시",
@@ -11,35 +11,40 @@
     "50,455.94",
     -0.05,
     "",
-    "2026-12-29"
+    "2026-12-29",
+    "https://finance.yahoo.com/quote/%5EDJI/"
    ],
    [
     "S&P500",
     "7,393.40",
     -0.34,
     "",
-    "2026-12-29"
+    "2026-12-29",
+    "https://finance.yahoo.com/quote/%5EGSPC/"
    ],
    [
     "나스닥",
     "24,936.33",
     -0.61,
     "",
-    "2026-12-29"
+    "2026-12-29",
+    "https://finance.yahoo.com/quote/%5EIXIC/"
    ],
    [
     "필라델피아 반도체",
     "9,634.80",
     -1.94,
     "",
-    "2026-12-29"
+    "2026-12-29",
+    "https://finance.yahoo.com/quote/%5ESOX/"
    ],
    [
     "미 국채 10년물",
     "5.063%",
     null,
     "오후 3시 기준",
-    "2026-12-29"
+    "2026-12-29",
+    "https://finance.yahoo.com/quote/%5ETNX/"
    ]
   ],
   "news": [
@@ -95,35 +100,40 @@
     "3,562.50",
     0.25,
     "",
-    "2026-12-29"
+    "2026-12-29",
+    "https://finance.yahoo.com/quote/000001.SS/"
    ],
    [
     "선전성분",
     "10,317.81",
     0.42,
     "",
-    "2026-12-29"
+    "2026-12-29",
+    "https://finance.yahoo.com/quote/399001.SZ/"
    ],
    [
     "촹예반",
     "2,199.48",
     0.23,
     "",
-    "2026-12-29"
+    "2026-12-29",
+    "https://finance.yahoo.com/quote/399006.SZ/"
    ],
    [
     "항셍",
     "22,496.09",
     0.5,
     "홍콩",
-    "2026-12-29"
+    "2026-12-29",
+    "https://finance.yahoo.com/quote/%5EHSI/"
    ],
    [
     "대만 가권",
     "38,774.44",
     2.39,
     "대만",
-    "2026-12-29"
+    "2026-12-29",
+    "https://finance.yahoo.com/quote/%5ETWII/"
    ]
   ],
   "news": [
@@ -178,7 +188,8 @@
      [
       "미국 수출통제 여파로 2027년 1분기 D램 가격 상승폭이 줄고 낸드는 하락할 것이라는 전망이 나왔습니다.",
       "공상시보",
-      "https://www.ctee.com.tw/news/20261229701357-430502"
+      "https://www.ctee.com.tw/news/20261229701357-430502",
+      1
      ],
      [
       "미국 수출통제의 단기 충격은 TSMC 선단공정보다 장비·AI 서버 업체에 클 것으로 분석됐습니다. 첨단 패키징은 수혜 후보로 꼽혔습니다.",
@@ -199,21 +210,24 @@
     "5,238.44",
     1.93,
     "",
-    "2026-12-29"
+    "2026-12-29",
+    "https://finance.yahoo.com/quote/%5EKS11/"
    ],
    [
     "코스닥",
     "761.80",
     3.27,
     "",
-    "2026-12-29"
+    "2026-12-29",
+    "https://finance.yahoo.com/quote/%5EKQ11/"
    ],
    [
     "원/달러",
     "1,330.3원",
     -0.41,
     "주간 종가 · 하락은 원화 강세",
-    "2026-12-29"
+    "2026-12-29",
+    "https://finance.yahoo.com/quote/KRW%3DX/"
    ]
   ],
   "news": [
@@ -268,41 +282,49 @@
     "미 기준금리",
     "4.00~4.25%",
     null,
-    "12월 0.25%p 인상"
+    "12월 0.25%p 인상",
+    "",
+    "https://worldmoneybrief.com/fed-minutes-final-week-2026/"
    ],
    [
     "미 근원 PCE",
     "3.4%",
     null,
-    "11월, 전년 대비"
+    "11월, 전년 대비",
+    "",
+    "https://worldmoneybrief.com/fed-minutes-final-week-2026/"
    ],
    [
     "달러인덱스",
     "106.80",
     0.4,
     "",
-    "2026-12-29"
+    "2026-12-29",
+    "https://finance.yahoo.com/quote/DX-Y.NYB/"
    ],
    [
     "WTI",
     "$78.93",
     -1.2,
     "",
-    "2026-12-29"
+    "2026-12-29",
+    "https://finance.yahoo.com/quote/CL%3DF/"
    ],
    [
     "브렌트유",
     "$89.37",
     -0.87,
     "",
-    "2026-12-29"
+    "2026-12-29",
+    "https://finance.yahoo.com/quote/BZ%3DF/"
    ],
    [
     "금 선물",
     "$3,564.20",
     -1.1,
     "",
-    "2026-12-29"
+    "2026-12-29",
+    "https://finance.yahoo.com/quote/GC%3DF/"
    ]
   ],
   "news": [
@@ -323,22 +345,26 @@
    [
     "2026-12-31",
     "04:00",
-    "미국 FOMC 의사록 (12월 회의)"
+    "미국 FOMC 의사록 (12월 회의)",
+    "https://admiralmarkets.com/analytics/traders-blog/fomc-minutes-preview-30-december-2026"
    ],
    [
     "2027-01-04",
     "10:00",
-    "한국 증시 새해 첫 거래"
+    "한국 증시 새해 첫 거래",
+    "https://finote.kr/kr-stocks-year-end-2026-three-trading-days-checklist/"
    ],
    [
     "2027-01-26",
     "",
-    "미국 FOMC 회의 (현지 26~27일)"
+    "미국 FOMC 회의 (현지 26~27일)",
+    "https://thevitoreport.substack.com/p/last-week-in-review-12262026"
    ],
    [
     "2027-02-25",
     "",
-    "한국은행 금융통화위원회"
+    "한국은행 금융통화위원회",
+    "https://megaeconomy.co.kr/news/newsview.php?ncode=1065599401751309"
    ]
   ]
  },
@@ -351,13 +377,17 @@
     "12월 AI 투자 유치",
     "55건",
     null,
-    "1~15일, 한 매체 집계"
+    "1~15일, 한 매체 집계",
+    "",
+    "https://genztech.blog/funding-tracker/2026-12/"
    ],
    [
     "같은 기간 금액",
     "$13.4B",
     null,
-    "한 매체 집계"
+    "한 매체 집계",
+    "",
+    "https://genztech.blog/funding-tracker/2026-12/"
    ]
   ],
   "news": [
@@ -390,61 +420,71 @@
     "2027-01-08",
     "삼성전자",
     "잠정실적",
-    0
+    0,
+    "https://www.knowingasset.com/app/calendar/13581"
    ],
    [
     "2027-01-21",
     "삼성바이오로직스",
     "20일로 보는 곳도 있음",
-    1
+    1,
+    "https://www.knowingasset.com/app/calendar/13592"
    ],
    [
     "2027-01-25",
     "삼성전기",
     "",
-    0
+    0,
+    "https://www.knowingasset.com/app/calendar/13783"
    ],
    [
     "2027-01-28",
     "현대차",
     "",
-    0
+    0,
+    "https://kr.investing.com/equities/hyundai-motor"
    ],
    [
     "2027-01-28",
     "SK하이닉스",
     "27일로 보는 곳도 있음",
-    1
+    1,
+    "https://www.investing.com/equities/sk-hynix-inc-earnings"
    ],
    [
     "2027-02-02",
     "삼성SDI",
     "",
-    0
+    0,
+    "https://www.knowingasset.com/app/calendar/13877"
    ],
    [
     "2027-02-05",
     "SK텔레콤",
     "",
-    0
+    0,
+    "https://www.knowingasset.com/app/calendar/14358"
    ],
    [
     "2027-02-05",
     "셀트리온",
     "",
-    0
+    0,
+    "https://www.knowingasset.com/app/calendar/13590"
    ],
    [
     "2027-02-09",
     "KB금융",
     "설 연휴와 겹쳐 변경 가능성 큼",
-    1
+    1,
+    "https://kr.investing.com/equities/kb-financial-group-earnings"
    ],
    [
     "2027-02-11",
     "신한지주",
     "",
-    0
+    0,
+    "https://kr.investing.com/equities/shinhan-financial-group-earnings"
    ]
   ],
   "tbd": "날짜 미확인: 삼성전자 확정실적(1월 마지막 주 유력), LG전자, LG에너지솔루션, 기아, 네이버, 카카오, KT",
