@@ -33,20 +33,23 @@ def fetch(ticker):
     return [(i.date(), float(c)) for i, c in h['Close'].items()]
 
 def build(old, now, get=fetch):
-    cards, fresh = {}, 0
+    cards, history, fresh = {}, {}, 0
     for menu, items in T.items():
         cards[menu] = dict(old.get('cards', {}).get(menu, {}))
+        history[menu] = dict(old.get('history', {}).get(menu, {}))
         for name, (tick, zone, final, f) in items.items():
             try:
-                two = pick(get(tick), zone, final, now)
+                rows = get(tick)
+                two = pick(rows, zone, final, now)
                 if not two: raise ValueError('not enough finished bars')
                 (_, a), (d, b) = two
                 pct = None if tick == '^TNX' else round((b / a - 1) * 100, 2)
                 if pct is not None and abs(pct) > 25: raise ValueError(f'implausible move {pct}%')
                 cards[menu][name] = [f.format(b), pct, d.isoformat()]; fresh += 1
+                history[menu][name] = [[day.isoformat(), close] for day, close in pick(rows, zone, final, now)[-22:]]
             except Exception as e:
                 print(f'keep previous {name}: {e}')
-    return {'updated': now.astimezone(ZoneInfo(SE)).strftime('%Y-%m-%d %H:%M KST'), 'cards': cards}, fresh
+    return {'updated': now.astimezone(ZoneInfo(SE)).strftime('%Y-%m-%d %H:%M KST'), 'cards': cards, 'history': history}, fresh
 
 if __name__ == '__main__':
     old = json.loads(OUT.read_text(encoding='utf-8')) if OUT.exists() else {}
