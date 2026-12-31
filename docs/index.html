@@ -117,7 +117,7 @@ el('daily').innerHTML=(X.preview?'<div class="notice">미리보기입니다. 아
 el('topnav').onclick=e=>{const k=e.target.dataset.k;if(k){history.replaceState(null,'','#'+k);go(k);scrollTo(0,0)}};
 addEventListener('hashchange',()=>{const k=location.hash.slice(1);if(N.some(n=>n[0]===k))go(k)});
 const start=()=>go(location.hash.slice(1));
-const inline=null,get=f=>fetch(f,{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);
+const inline=null,get=f=>fetch(f+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);
 if(inline){X=inline;start()}else Promise.all([get('daily.json'),get('quotes.json')]).then(([a,b])=>{X=a;Q=b;start()});
 })();
 </script>
