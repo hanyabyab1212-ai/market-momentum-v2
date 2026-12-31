@@ -111,7 +111,7 @@ if(m){updateHeader();return}
 el('eyebrow').textContent='DAILY MARKET MONITOR';if(!X){el('daily').innerHTML='<div class="notice">데일리 데이터를 불러오지 못했습니다.</div>';return}
 const d=X[k];el('subtitle').textContent=d.title;el('asof').textContent=`${d.asof} · 정리 ${X.updated}`;
 if(k==='vc'){el('asof').textContent='글로벌 VC · 2025년 연간 데이터와 2025년 3분기 기사 기준';el('daily').innerHTML=vcView();return}
-let dailyCards=d.cards||[];if(k==='eco'&&Q&&Q.cards&&Q.cards.eco){dailyCards=Object.entries(Q.cards.eco).map(([n,v])=>[n,v[0],v[1],v[2]+' 기준',v[2],null]);el('asof').textContent=`최신 발표·종가 기준 · 정리 ${X.updated}`}
+let dailyCards=d.cards||[];if(k==='eco'&&Q&&Q.cards&&Q.cards.eco){dailyCards=Object.entries(Q.cards.eco).map(([n,v])=>[n,v[0],v[1],v[2]+' 기준',v[2],null]);el('asof').textContent=`최신 발표·종가 기준 · 정리 ${Q.updated||X.updated}`}
 el('daily').innerHTML=(X.preview?'<div class="notice">미리보기입니다. 아직 자동 갱신되지 않습니다.</div>':'')+(dailyCards.length?cards(k,dailyCards):'')+`<p class="brief">${E(d.brief)}</p>`+(d.issues?issues(d.issues):'')+(d.news?news(d.news):'')+(d.events?events(d.events):'')+(d.items?earn(d):'');if(d.items&&window.renderEarn)window.renderEarn()
 }
 el('topnav').onclick=e=>{const k=e.target.dataset.k;if(k){history.replaceState(null,'','#'+k);go(k);scrollTo(0,0)}};
