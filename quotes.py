@@ -1,7 +1,7 @@
 """Refresh docs/quotes.json (index, FX and commodity closes). Independent of momentum.py."""
-import json, math
+import json, math, time as time_module
 import csv, io
-from urllib.request import urlopen
+from urllib.request import urlopen, Request
 from datetime import datetime, time
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -35,9 +35,17 @@ def pick(rows, zone, final, now):
     return ok[-2:] if len(ok) >= 2 else None
 
 def fetch(ticker):
-    import yfinance as yf
-    h = yf.Ticker(ticker).history(period='1y', auto_adjust=False)
-    return [(i.date(), float(c)) for i, c in h['Close'].items()]
+    # Yahoo's chart endpoint keeps the updater self-contained; no local
+    # yfinance installation is required on the GitHub Actions runner.
+    end = int(time_module.time())
+    start = end - 366 * 86400
+    symbol = ticker.replace('^', '%5E')
+    url = f'https://query1.finance.yahoo.com/v8/finance/chart/{symbol}?period1={start}&period2={end}&interval=1d&events=history'
+    req = Request(url, headers={'User-Agent': 'Mozilla/5.0'})
+    data = json.loads(urlopen(req, timeout=30).read().decode('utf-8'))['chart']['result'][0]
+    closes = data['indicators']['quote'][0]['close']
+    return [(datetime.fromtimestamp(ts, ZoneInfo('UTC')).date(), float(close))
+            for ts, close in zip(data['timestamp'], closes) if close is not None]
 
 def fetch_fred(series):
     url = f'https://fred.stlouisfed.org/graph/fredgraph.csv?id={series}'
@@ -63,7 +71,14 @@ def build(old, now, get=fetch):
                 pct = None if tick == '^TNX' else round((b / a - 1) * 100, 2)
                 if pct is not None and abs(pct) > 25: raise ValueError(f'implausible move {pct}%')
                 cards[menu][name] = [f.format(b), pct, d.isoformat()]; fresh += 1
-                history[menu][name] = [[day.isoformat(), close] for day, close in pick(rows, zone, final, now)[-260:]]
+                # Keep the full finished daily series for the chart.  `pick()` is
+                # intentionally limited to two rows for the change calculation;
+                # using it here reduced every chart to two points.
+                local = now.astimezone(ZoneInfo(zone))
+                finished = [(day, close) for day, close in rows
+                            if close is not None and math.isfinite(close) and close > 0
+                            and (day < local.date() or (day == local.date() and local.time() >= time(*final)))]
+                history[menu][name] = [[day.isoformat(), close] for day, close in finished[-260:]]
             except Exception as e:
                 print(f'keep previous {name}: {e}')
     return {'updated': now.astimezone(ZoneInfo(SE)).strftime('%Y-%m-%d %H:%M KST'), 'cards': cards, 'history': history}, fresh
