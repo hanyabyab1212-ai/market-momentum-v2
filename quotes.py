@@ -18,13 +18,19 @@ T = {
         '대만 가권': ('^TWII', TP, (14, 0), '{:,.2f}')},
  'kr': {'코스피': ('^KS11', SE, (16, 0), '{:,.2f}'), '코스닥': ('^KQ11', SE, (16, 0), '{:,.2f}'),
         '원/달러': ('KRW=X', 'Europe/London', (23, 0), '{:,.1f}원')},
- 'eco': {'달러인덱스': ('DX-Y.NYB', NY, (17, 30), '{:.2f}'), 'WTI': ('CL=F', NY, (17, 30), '${:,.2f}'),
-         '브렌트유': ('BZ=F', NY, (18, 30), '${:,.2f}'), '미 10년 국채금리': ('^TNX', NY, (16, 30), '{:.3f}%'),
+ 'eco': {
+         '달러인덱스': ('DX-Y.NYB', NY, (17, 30), '{:.2f}'),
+         'WTI': ('CL=F', NY, (17, 30), '${:,.2f}'),
+         '미 10년 국채금리': ('^TNX', NY, (16, 30), '{:.3f}%'),
          '미 단기 국채금리(13주)': ('^IRX', NY, (16, 30), '{:.3f}%'),
-         '미 소매판매': ('fred:RSAFS', SE, (0, 0), '${:,.1f}B'),
-         '미 산업생산': ('fred:INDPRO', SE, (0, 0), '{:,.1f}'),
+         '미 CPI': ('fred:CPIAUCSL', SE, (0, 0), '{:,.1f}'),
+         '미 근원 CPI': ('fred:CPILFESL', SE, (0, 0), '{:,.1f}'),
+         '미 PCE 물가지수': ('fred:PCEPI', SE, (0, 0), '{:,.1f}'),
+         '미 근원 PCE': ('fred:PCEPILFE', SE, (0, 0), '{:,.1f}'),
          '미 실업률': ('fred:UNRATE', SE, (0, 0), '{:.1f}%'),
-         '미 비농업고용': ('fred:PAYEMS', SE, (0, 0), '{:,.0f}천명')},
+         '미 비농업고용': ('fred:PAYEMS', SE, (0, 0), '{:,.0f}천명'),
+         '미 소매판매': ('fred:RSAFS', SE, (0, 0), '${:,.1f}B'),
+         '미 산업생산': ('fred:INDPRO', SE, (0, 0), '{:,.1f}')},
 }
 
 def pick(rows, zone, final, now):
@@ -60,8 +66,12 @@ def fetch_series(ticker):
 def build(old, now, get=fetch):
     cards, history, fresh = {}, {}, 0
     for menu, items in T.items():
-        cards[menu] = dict(old.get('cards', {}).get(menu, {}))
-        history[menu] = dict(old.get('history', {}).get(menu, {}))
+        previous_cards = old.get('cards', {}).get(menu, {})
+        previous_history = old.get('history', {}).get(menu, {})
+        # Drop retired indicators so the dashboard cannot keep displaying an
+        # old, out-of-scope macro card after the indicator list changes.
+        cards[menu] = {name: previous_cards[name] for name in items if name in previous_cards}
+        history[menu] = {name: previous_history[name] for name in items if name in previous_history}
         for name, (tick, zone, final, f) in items.items():
             try:
                 rows = fetch_series(tick) if get is fetch else get(tick)
