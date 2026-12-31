@@ -115,6 +115,7 @@ let dailyCards=d.cards||[];if(k==='eco'&&Q&&Q.cards&&Q.cards.eco){const seen=new
 el('daily').innerHTML=(X.preview?'<div class="notice">미리보기입니다. 아직 자동 갱신되지 않습니다.</div>':'')+(dailyCards.length?cards(k,dailyCards):'')+`<p class="brief">${E(d.brief)}</p>`+(d.issues?issues(d.issues):'')+(d.news?news(d.news):'')+(d.events?events(d.events):'')+(d.items?earn(d):'');if(d.items&&window.renderEarn)window.renderEarn()
 el('topnav').onclick=e=>{const k=e.target.dataset.k;if(k){history.replaceState(null,'','#'+k);go(k);scrollTo(0,0)}};
 addEventListener('hashchange',()=>{const k=location.hash.slice(1);if(N.some(n=>n[0]===k))go(k)});
+}
 const start=()=>go(location.hash.slice(1));
 const inline=null,get=f=>fetch(f,{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);
 if(inline){X=inline;start()}else Promise.all([get('daily.json'),get('quotes.json')]).then(([a,b])=>{X=a;Q=b;start()});
