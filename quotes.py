@@ -46,9 +46,17 @@ def fetch(ticker):
     end = int(time_module.time())
     start = end - 366 * 86400
     symbol = ticker.replace('^', '%5E')
-    url = f'https://query1.finance.yahoo.com/v8/finance/chart/{symbol}?period1={start}&period2={end}&interval=1d&events=history'
-    req = Request(url, headers={'User-Agent': 'Mozilla/5.0'})
-    data = json.loads(urlopen(req, timeout=30).read().decode('utf-8'))['chart']['result'][0]
+    data = None
+    for host in ('query1.finance.yahoo.com', 'query2.finance.yahoo.com'):
+        try:
+            url = f'https://{host}/v8/finance/chart/{symbol}?period1={start}&period2={end}&interval=1d&events=history'
+            req = Request(url, headers={'User-Agent': 'Mozilla/5.0'})
+            data = json.loads(urlopen(req, timeout=30).read().decode('utf-8'))['chart']['result'][0]
+            break
+        except Exception:
+            continue
+    if data is None:
+        raise RuntimeError(f'Yahoo chart unavailable: {ticker}')
     closes = data['indicators']['quote'][0]['close']
     return [(datetime.fromtimestamp(ts, ZoneInfo('UTC')).date(), float(close))
             for ts, close in zip(data['timestamp'], closes) if close is not None]
@@ -96,8 +104,10 @@ def build(old, now, get=fetch):
 if __name__ == '__main__':
     old = json.loads(OUT.read_text(encoding='utf-8')) if OUT.exists() else {}
     new, fresh = build(old, datetime.now(ZoneInfo('UTC')))
-    if not fresh: raise SystemExit('no quotes downloaded; file left unchanged')
-    OUT.write_text(json.dumps(new, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+    if fresh:
+        OUT.write_text(json.dumps(new, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+    elif not OUT.exists():
+        raise SystemExit('no quotes downloaded and no previous file exists')
     # The quotes workflow runs independently from momentum.py. Re-apply the
     # daily presentation layer here so a quote-only refresh cannot restore the
     # old English labels or the broad macro card set.
@@ -107,6 +117,6 @@ if __name__ == '__main__':
         html = html.replace("const EN={'다우존스':'Dow Jones Industrial Average','S&P500':'S&P 500','나스닥':'Nasdaq Composite','필라델피아 반도체':'Philadelphia Semiconductor Index','상하이종합':'Shanghai Composite','선전성분':'Shenzhen Component','촹예반':'ChiNext','항셍':'Hang Seng','대만 가권':'Taiwan Weighted','코스피':'KOSPI','코스닥':'KOSDAQ'};", "const EN={'다우존스':'다우존스','S&P500':'S&P 500','나스닥':'나스닥','필라델피아 반도체':'필라델피아 반도체','상하이종합':'상하이종합','선전성분':'선전종합','촹예반':'창업판','항셍':'항셍','대만 가권':'대만 가권','코스피':'코스피','코스닥':'코스닥'};")
         html = html.replace("fetch(f,{cache:'no-store'})", "fetch(f+'?v='+Date.now(),{cache:'no-store'})")
         html = html.replace("function marketLabel(k){return k==='us'?['🇺🇸','미국','Overnight-Market','11:00~18:00']:k==='kr'?['🇰🇷','한국','Korea-Market','09:00~15:30']:['🇨🇳','중국','China-Market','10:30~16:00']}", "function marketLabel(k){return k==='us'?['🇺🇸','미국','Overnight-Market','11:00~18:00']:k==='kr'?['🇰🇷','한국','Korea-Market','09:00~15:30']:k==='cn'?['🇨🇳','중국','China-Market','10:30~16:00']:['🌐','경제 전반','Macro-Market','핵심 매크로·물가·고용']}")
-        html = html.replace("let dailyCards=d.cards||[];if(k==='eco'&&Q&&Q.cards&&Q.cards.eco){const seen=new Set(dailyCards.map(x=>x[0]));dailyCards=dailyCards.concat(Object.entries(Q.cards.eco).filter(([n])=>!seen.has(n)).map(([n,v])=>[n,v[0],v[1],v[2]+' 기준',v[2],null]))}", "let dailyCards=d.cards||[];if(k==='eco'&&Q&&Q.cards&&Q.cards.eco){dailyCards=Object.entries(Q.cards.eco).map(([n,v])=>[n,v[0],v[1],v[2]+' 기준',v[2],null]);el('asof').textContent=`최신 발표·종가 기준 · 정리 ${X.updated}`}")
+        html = html.replace("let dailyCards=d.cards||[];if(k==='eco'&&Q&&Q.cards&&Q.cards.eco){const seen=new Set(dailyCards.map(x=>x[0]));dailyCards=dailyCards.concat(Object.entries(Q.cards.eco).filter(([n])=>!seen.has(n)).map(([n,v])=>[n,v[0],v[1],v[2]+' 기준',v[2],null]))}", "let dailyCards=d.cards||[];if(k==='eco'&&Q&&Q.cards&&Q.cards.eco){dailyCards=Object.entries(Q.cards.eco).map(([n,v])=>[n,v[0],v[1],v[2]+' 기준',v[2],null]);el('asof').textContent=`최신 발표·종가 기준 · 정리 ${Q.updated||X.updated}`}")
         page.write_text(html, encoding='utf-8')
     print(f'{fresh} quotes updated')
