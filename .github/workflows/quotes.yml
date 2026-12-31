@@ -23,7 +23,7 @@ jobs:
       - run: |
           git config user.name quotes-bot
           git config user.email quotes-bot@users.noreply.github.com
-          git add docs/quotes.json
+          git add docs/quotes.json docs/index.html
           git diff --cached --quiet && exit 0
           git commit -m 'Update quotes'
           for i in 1 2 3; do git pull --rebase origin main && git push && exit 0; sleep 5; done
